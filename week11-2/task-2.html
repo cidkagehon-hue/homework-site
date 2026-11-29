@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product Card · Week 11 Friday (React)</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.product{position:relative;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.product h2{margin:0 0 6px;font-size:1.1rem}
+.price{margin:0 0 8px;font-size:1.3rem;font-weight:800}
+.stars{color:#f59e0b;letter-spacing:2px}
+.rating{margin:0 0 14px;color:var(--mut)}
+.badge{position:absolute;top:14px;right:14px;padding:2px 10px;font-size:.8rem;font-weight:700;color:#fff;background:var(--bad);border-radius:20px}
+.product.out{opacity:.75}
+.product button{width:100%}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+</head>
+<body>
+<main id="root"><p class="muted">Loading React…</p></main>
+
+<script type="text/babel">
+// Small single-job pieces, composed into ProductCard
+function PriceTag({ price }) {
+  return <p className="price">{price.toLocaleString('ko-KR')}원</p>;
+}
+
+function Stars({ rating }) {
+  const full = Math.floor(rating);
+  return <span className="stars" aria-hidden="true">{'★'.repeat(full)}{'☆'.repeat(5 - full)}</span>;
+}
+
+function ProductCard({ name, price, rating, inStock }) {
+  return (
+    <article className={inStock ? 'product' : 'product out'}>
+      {!inStock && <span className="badge">Out of Stock</span>}
+      <h2>{name}</h2>
+      <PriceTag price={price} />
+      <p className="rating"><Stars rating={rating} /> {rating} / 5 stars</p>
+      <button disabled={!inStock}>{inStock ? 'Add to cart' : 'Unavailable'}</button>
+    </article>
+  );
+}
+
+function App() {
+  return (
+    <>
+      <h1>Product cards</h1>
+      <p className="sub">One ProductCard component, reused with different props.</p>
+      <div className="products">
+        <ProductCard name="Wireless Earbuds" price={89000} rating={4.5} inStock={true} />
+        <ProductCard name="Mechanical Keyboard" price={129000} rating={4.8} inStock={true} />
+        <ProductCard name="USB-C Hub" price={45000} rating={3.9} inStock={false} />
+        <ProductCard name="Laptop Stand" price={32000} rating={4.2} inStock={true} />
+      </div>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
