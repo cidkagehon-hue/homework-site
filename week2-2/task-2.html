@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog Post · Week 2 Friday</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+header,footer,aside,article,section.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:14px}
+nav ul{display:flex;gap:16px;list-style:none;padding:0;margin:8px 0 0}
+.layout{display:grid;grid-template-columns:1fr 240px;gap:14px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}}
+figure{margin:0 0 14px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+figcaption{margin-top:8px;color:var(--mut);font-size:.92rem}
+blockquote{margin:0 0 14px;padding:14px 20px;border-left:4px solid var(--ac);background:var(--card);border-radius:0 12px 12px 0}
+details{margin-bottom:10px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+summary{cursor:pointer;font-weight:700}
+time{color:var(--mut)}
+pre{margin:0;padding:12px;overflow-x:auto;background:#0b1f1c;color:#d7f5ef;border-radius:8px}
+</style>
+</head>
+<body>
+<main>
+  <article>
+    <header>
+      <h1>How a Browser Turns HTML Into a Page</h1>
+      <p>By <strong>Ankhaa</strong> · <time datetime="2026-09-12">September 12, 2026</time> · 4 min read</p>
+    </header>
+
+    <section>
+      <h2>1. Downloading the file</h2>
+      <p>When you open a URL, the browser asks the server for the HTML file and receives it as plain text.</p>
+    </section>
+
+    <section>
+      <h2>2. Building the DOM</h2>
+      <p>The browser reads the tags from top to bottom and builds a tree of objects called the <abbr title="Document Object Model">DOM</abbr>.</p>
+    </section>
+
+    <section>
+      <h2>3. Painting the screen</h2>
+      <p>After CSS is applied, the browser calculates where every box goes and paints the pixels. This happens in a fraction of a second.</p>
+    </section>
+
+    <footer>
+      <p>Tags: <a href="#">HTML</a>, <a href="#">Browsers</a></p>
+      <p><small>Last updated <time datetime="2026-09-13">September 13, 2026</time></small></p>
+    </footer>
+  </article>
+</main>
+</body>
+</html>

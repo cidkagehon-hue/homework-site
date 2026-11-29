@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Programming FAQ · Week 2 Friday</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+header,footer,aside,article,section.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:14px}
+nav ul{display:flex;gap:16px;list-style:none;padding:0;margin:8px 0 0}
+.layout{display:grid;grid-template-columns:1fr 240px;gap:14px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}}
+figure{margin:0 0 14px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+figcaption{margin-top:8px;color:var(--mut);font-size:.92rem}
+blockquote{margin:0 0 14px;padding:14px 20px;border-left:4px solid var(--ac);background:var(--card);border-radius:0 12px 12px 0}
+details{margin-bottom:10px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+summary{cursor:pointer;font-weight:700}
+time{color:var(--mut)}
+pre{margin:0;padding:12px;overflow-x:auto;background:#0b1f1c;color:#d7f5ef;border-radius:8px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Web Programming FAQ</h1>
+  <p class="sub">Click a question to open the answer. No JavaScript needed: this uses details and summary.</p>
+
+  <details open>
+    <summary>What is the difference between HTML and CSS?</summary>
+    <p>HTML describes what the content is. CSS describes how it looks.</p>
+  </details>
+  <details>
+    <summary>Do I need to install anything to start?</summary>
+    <p>Only a code editor like VS Code and a web browser.</p>
+  </details>
+  <details>
+    <summary>Why should I use semantic tags instead of div?</summary>
+    <p>Semantic tags help screen readers, search engines and other developers understand your page.</p>
+  </details>
+  <details>
+    <summary>How do I submit homework?</summary>
+    <p>Push your files to GitHub, publish with GitHub Pages and share the link on Cyber Campus.</p>
+  </details>
+  <details>
+    <summary>Where can I ask questions?</summary>
+    <p>On the Class Q&amp;A board on Cyber Campus.</p>
+  </details>
+</main>
+</body>
+</html>

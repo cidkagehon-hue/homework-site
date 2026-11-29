@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Blog (fixed) · Week 2 Friday</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+header,footer,aside,article,section.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:14px}
+nav ul{display:flex;gap:16px;list-style:none;padding:0;margin:8px 0 0}
+.layout{display:grid;grid-template-columns:1fr 240px;gap:14px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}}
+figure{margin:0 0 14px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+figcaption{margin-top:8px;color:var(--mut);font-size:.92rem}
+blockquote{margin:0 0 14px;padding:14px 20px;border-left:4px solid var(--ac);background:var(--card);border-radius:0 12px 12px 0}
+details{margin-bottom:10px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+summary{cursor:pointer;font-weight:700}
+time{color:var(--mut)}
+pre{margin:0;padding:12px;overflow-x:auto;background:#0b1f1c;color:#d7f5ef;border-radius:8px}
+</style>
+</head>
+<body>
+<!--
+  Semantic error correction.
+  Before: every part was a <div> (div class="top", div class="menu", div class="post", div class="bottom"),
+  headings were <b> tags, and the date was plain text.
+  After: header, nav, main, article, time and footer, with real heading levels.
+-->
+<header>
+  <h1>My Blog</h1>
+  <nav aria-label="Main">
+    <ul><li><a href="#">Home</a></li><li><a href="#">Archive</a></li></ul>
+  </nav>
+</header>
+
+<main>
+  <article>
+    <h2>Fixing my first page</h2>
+    <p><time datetime="2026-09-12">September 12, 2026</time></p>
+    <p>My first version used <code>div</code> for everything and <code>b</code> for headings. It looked fine, but a screen reader could not tell the menu from the post.</p>
+    <h3>What I changed</h3>
+    <ul>
+      <li><code>div class="top"</code> → <code>header</code></li>
+      <li><code>div class="menu"</code> → <code>nav</code></li>
+      <li><code>div class="post"</code> → <code>article</code> inside <code>main</code></li>
+      <li><code>b</code> titles → <code>h1</code>, <code>h2</code>, <code>h3</code></li>
+      <li>Plain date → <code>time datetime="…"</code></li>
+      <li><code>div class="bottom"</code> → <code>footer</code></li>
+    </ul>
+  </article>
+</main>
+
+<footer>
+  <p>&copy; 2026 Ankhaa</p>
+</footer>
+</body>
+</html>

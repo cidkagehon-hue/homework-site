@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Portfolio · Week 2 Friday</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+header,footer,aside,article,section.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:14px}
+nav ul{display:flex;gap:16px;list-style:none;padding:0;margin:8px 0 0}
+.layout{display:grid;grid-template-columns:1fr 240px;gap:14px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}}
+figure{margin:0 0 14px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+figcaption{margin-top:8px;color:var(--mut);font-size:.92rem}
+blockquote{margin:0 0 14px;padding:14px 20px;border-left:4px solid var(--ac);background:var(--card);border-radius:0 12px 12px 0}
+details{margin-bottom:10px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+summary{cursor:pointer;font-weight:700}
+time{color:var(--mut)}
+pre{margin:0;padding:12px;overflow-x:auto;background:#0b1f1c;color:#d7f5ef;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ankhaa</h1>
+  <p>Computer science student · Gachon University</p>
+  <nav aria-label="Portfolio">
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <section id="about" class="box">
+    <h2>About me</h2>
+    <p>I'm building a foundation in computer science with an interest in cybersecurity and how the web works under the hood.</p>
+  </section>
+
+  <section id="skills" class="box">
+    <h2>Skills</h2>
+    <ul><li>HTML5</li><li>CSS basics</li><li>Git and GitHub</li></ul>
+  </section>
+
+  <section id="projects" class="box">
+    <h2>Projects</h2>
+    <article>
+      <h3>Homework Hub</h3>
+      <p>A website that collects all my weekly Web Programming homework.</p>
+    </article>
+    <article>
+      <h3>Group finance presentation</h3>
+      <p>A team project about personal finance for students.</p>
+    </article>
+  </section>
+</main>
+
+<footer id="contact">
+  <address>Email: <a href="mailto:ankhaa@example.com">ankhaa@example.com</a></address>
+</footer>
+</body>
+</html>
