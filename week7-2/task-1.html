@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book Search · Week 7 Friday Lab</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+header{text-align:center;margin-bottom:22px}
+#searchForm{display:flex;gap:10px;max-width:560px;margin:0 auto}
+#searchForm input{flex:1;min-width:0}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;margin-top:8px}
+.book{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.book img,.book .nocover{width:100%;aspect-ratio:2/3;object-fit:cover;background:var(--line)}
+.book .nocover{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:.9rem;padding:10px;text-align:center}
+.book div{padding:12px}
+.book h2{margin:0 0 4px;font-size:1rem;line-height:1.3}
+.book p{margin:0;font-size:.9rem;color:var(--mut)}
+main{max-width:1000px}
+</style>
+</head>
+<body>
+<main>
+  <!-- Step 1: semantic structure -->
+  <header>
+    <h1>Book search</h1>
+    <p class="sub">Search millions of books from the free Open Library API.</p>
+    <form id="searchForm" role="search">
+      <label for="q" class="skip">Search books</label>
+      <input id="q" type="search" placeholder="Title, author or topic" required autocomplete="off">
+      <button type="submit" id="goBtn">Search</button>
+    </form>
+  </header>
+
+  <section aria-labelledby="results-heading">
+    <h2 id="results-heading" class="skip">Results</h2>
+    <p class="status" id="status" role="status">Type a title or author, then press Search.</p>
+    <div class="results" id="results"></div>
+  </section>
+</main>
+
+<script>
+  const form = document.getElementById('searchForm');
+  const input = document.getElementById('q');
+  const btn = document.getElementById('goBtn');
+  const statusEl = document.getElementById('status');
+  const results = document.getElementById('results');
+
+  function setStatus(text, isError, spin) {
+    statusEl.className = 'status' + (isError ? ' error' : '');
+    statusEl.textContent = '';
+    if (spin) {
+      const s = document.createElement('span');
+      s.className = 'spinner';
+      statusEl.append(s);
+    }
+    statusEl.append(text);
+  }
+
+  // Step 5: build one card with createElement + textContent
+  function createCard(book) {
+    const card = document.createElement('article');
+    card.className = 'book';
+
+    if (book.cover_i) {
+      const img = document.createElement('img');
+      img.src = 'https://covers.openlibrary.org/b/id/' + book.cover_i + '-M.jpg';
+      img.alt = 'Cover of ' + book.title;
+      img.loading = 'lazy';
+      img.width = 180; img.height = 270;
+      card.appendChild(img);
+    } else {
+      const ph = document.createElement('div');
+      ph.className = 'nocover';
+      ph.textContent = 'No cover available';
+      card.appendChild(ph);
+    }
+
+    const info = document.createElement('div');
+    const title = document.createElement('h2');
+    const author = document.createElement('p');
+    const year = document.createElement('p');
+    title.textContent = book.title;
+    author.textContent = book.author_name ? book.author_name.slice(0, 2).join(', ') : 'Unknown author';
+    year.textContent = book.first_publish_year ? 'First published ' + book.first_publish_year : '';
+    info.append(title, author, year);
+    card.appendChild(info);
+    return card;
+  }
+
+  // Step 4 + 6: fetch with loading, errors and empty results
+  async function searchBooks(query) {
+    btn.disabled = true;
+    results.textContent = '';
+    setStatus('Searching…', false, true);
+    try {
+      const url = 'https://openlibrary.org/search.json?limit=12&q=' + encodeURIComponent(query);
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+
+      if (data.docs.length === 0) {
+        setStatus('No books found for "' + query + '". Try a different word.');
+        return;
+      }
+      data.docs.forEach((book) => results.appendChild(createCard(book)));
+      setStatus('Showing ' + data.docs.length + ' of ' + data.numFound.toLocaleString() + ' results.');
+    } catch (err) {
+      setStatus("We couldn't reach Open Library. Check your connection and try again.", true);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // Step 3: wire the form
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const query = input.value.trim();
+    if (query) searchBooks(query);
+  });
+</script>
+</body>
+</html>
