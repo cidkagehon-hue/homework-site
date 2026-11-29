@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course Catalog · Week 13 Friday (React Router)</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+main{max-width:820px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+nav a{padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:600}
+nav a.active{color:var(--on);background:var(--ac)}
+.course-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.course-list a{display:flex;justify-content:space-between;gap:10px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink)}
+.course-list a:hover{border-color:var(--ac)}
+.course-list b{color:var(--ac)}
+dl{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;margin:0 0 16px}
+dt{color:var(--mut)}
+dd{margin:0;font-weight:600}
+footer{margin-top:30px;color:var(--mut);font-size:.9rem}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@remix-run/router@1.19.2/dist/router.umd.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-router@6.26.2/dist/umd/react-router.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-router-dom@6.26.2/dist/umd/react-router-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+</head>
+<body>
+<main id="root"><p class="muted">Loading React…</p></main>
+
+<script type="text/babel">
+// HashRouter: GitHub Pages can't redirect unknown paths to index.html, so routes live after the #
+const { HashRouter, Routes, Route, Link, NavLink, Outlet, useParams, useNavigate } = ReactRouterDOM;
+
+const courses = [
+  { id: 1, title: 'Web Programming', code: 'K0126002', instructor: 'Dr. Toshpulatov', credits: 3,
+    about: 'HTML, CSS and JavaScript through to APIs and React.' },
+  { id: 2, title: 'Database Systems', code: 'K0125010', instructor: 'Dr. Kim', credits: 3,
+    about: 'Relational design, SQL queries and transactions.' },
+  { id: 3, title: 'Mobile App Development', code: 'K0127004', instructor: 'Dr. Lee', credits: 2,
+    about: 'Building apps for Android and iOS.' },
+  { id: 4, title: 'Computer Networks', code: 'K0124021', instructor: 'Dr. Park', credits: 3,
+    about: 'TCP/IP, routing and how the internet moves data.' },
+  { id: 5, title: 'Information Security', code: 'K0128007', instructor: 'Dr. Choi', credits: 3,
+    about: 'Cryptography basics, web security and secure coding.' },
+];
+
+// Shared layout: navbar + <Outlet /> where the child route renders
+function Layout() {
+  const cls = ({ isActive }) => isActive ? 'active' : undefined;
+  return (
+    <>
+      <nav aria-label="Main">
+        <NavLink to="/" end className={cls}>Home</NavLink>
+        <NavLink to="/courses" className={cls}>Courses</NavLink>
+        <NavLink to="/about" className={cls}>About</NavLink>
+      </nav>
+      <Outlet />
+      <footer>Week 13 Friday · React Router v6</footer>
+    </>
+  );
+}
+
+function Home() {
+  return (
+    <section>
+      <h1>Welcome to the course catalog</h1>
+      <p className="sub">Browse this semester's computer engineering courses.</p>
+      <div className="row">
+        <Link className="btn" to="/courses">See all courses</Link>
+        <Link className="btn ghost" to="/about">About this app</Link>
+      </div>
+    </section>
+  );
+}
+
+function CourseList() {
+  return (
+    <section>
+      <h1>Courses</h1>
+      <p className="sub">{courses.length} courses. Pick one to see its details.</p>
+      <ul className="course-list">
+        {courses.map((c) => (
+          <li key={c.id}>
+            <Link to={'/courses/' + c.id}>
+              <span><b>{c.title}</b><br /><span className="muted">{c.instructor}</span></span>
+              <span className="muted">Details</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function CourseDetail() {
+  const { id } = useParams();                  // /courses/3 → id = "3"
+  const navigate = useNavigate();
+  const course = courses.find((c) => c.id === Number(id));
+
+  if (!course) return <NotFound message={'There is no course with id ' + id + '.'} />;
+  return (
+    <section className="card">
+      <h1>{course.title}</h1>
+      <p className="sub">{course.about}</p>
+      <dl>
+        <dt>Course code</dt><dd>{course.code}</dd>
+        <dt>Instructor</dt><dd>{course.instructor}</dd>
+        <dt>Credits</dt><dd>{course.credits}</dd>
+      </dl>
+      <button className="ghost" onClick={() => navigate(-1)}>Back</button>
+    </section>
+  );
+}
+
+function About() {
+  return (
+    <section>
+      <h1>About</h1>
+      <p>A single-page app built with React Router. Pages change without reloading: the URL updates, and only the matching component re-renders.</p>
+      <p className="muted">Made by Ankhaa for Web Programming (K0126002), Gachon University.</p>
+    </section>
+  );
+}
+
+function NotFound({ message }) {
+  return (
+    <section className="card">
+      <h1>404: page not found</h1>
+      <p className="sub">{message || "That page doesn't exist."}</p>
+      <Link className="btn" to="/">Back to home</Link>
+    </section>
+  );
+}
+
+function App() {
+  return (
+    <HashRouter>
+      <Routes>
+        <Route path="/" element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="courses">
+            <Route index element={<CourseList />} />
+            <Route path=":id" element={<CourseDetail />} />
+          </Route>
+          <Route path="about" element={<About />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </HashRouter>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
