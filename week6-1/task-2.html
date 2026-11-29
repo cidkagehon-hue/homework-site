@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Registration · Week 6 Monday</title>
+<style>
+:root{--bg:#f6faf9;--card:#fff;--ink:#12302c;--mut:#54706b;--line:#cfe0dc;--ac:#0f766e;--on:#fff;--ok:#15803d;--bad:#b42318}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1917;--card:#132522;--ink:#e3f2ef;--mut:#8fb0aa;--line:#254039;--ac:#2dd4bf;--on:#062b27;--ok:#4ade80;--bad:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;padding:32px 16px;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:600px;margin:0 auto}
+h1{margin:0 0 4px;font-size:1.7rem}
+.sub{margin:0 0 24px;color:var(--mut)}
+fieldset{margin:0 0 20px;padding:20px 22px 6px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+legend{padding:0 8px;font-weight:700;color:var(--ac)}
+.field{margin-bottom:16px}
+label{display:block;margin-bottom:5px;font-weight:600}
+input:not([type=checkbox]):not([type=range]),select{width:100%;padding:10px 12px;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:8px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+/* Valid / invalid states — only once the field has text (placeholder no longer shown) */
+input[placeholder]:not(:placeholder-shown):valid{border-color:var(--ok)}
+input[placeholder]:not(:placeholder-shown):invalid{border-color:var(--bad)}
+.hint{margin:5px 0 0;font-size:.85rem;color:var(--mut)}
+input[placeholder]:not(:placeholder-shown):invalid + .hint{color:var(--bad)}
+.terms{display:flex;gap:10px;align-items:flex-start;margin-bottom:16px}
+.terms input{width:20px;height:20px;margin-top:3px;accent-color:var(--ac)}
+.terms label{margin:0;font-weight:400}
+.range{display:flex;align-items:center;gap:14px}
+.range input{flex:1;accent-color:var(--ac)}
+output{min-width:2.4em;padding:3px 10px;text-align:center;font-weight:700;color:var(--on);background:var(--ac);border-radius:20px}
+button{width:100%;padding:13px;font:inherit;font-weight:700;color:var(--on);background:var(--ac);border:0;border-radius:8px;cursor:pointer}
+button:hover{filter:brightness(1.08)}
+#done{display:none;margin-top:18px;padding:14px 16px;border-left:4px solid var(--ok);border-radius:6px;background:var(--card)}
+#done.show{display:block}
+</style>
+</head>
+<body>
+<main>
+  <h1>Student registration</h1>
+  <p class="sub">Create your account. Fields marked required must be filled in.</p>
+
+  <form id="reg-form" action="/register" method="post">
+
+    <fieldset>
+      <legend>Personal Info</legend>
+
+      <div class="field">
+        <label for="fullname">Full Name</label>
+        <input type="text" id="fullname" name="fullname" placeholder="Kim Jisoo" required minlength="2" autocomplete="name">
+        <p class="hint">Required. At least 2 characters.</p>
+      </div>
+
+      <div class="field">
+        <label for="sid">Student ID</label>
+        <input type="text" id="sid" name="sid" placeholder="202612345" required pattern="\d{9}" inputmode="numeric" title="Exactly 9 digits">
+        <p class="hint">Required. Exactly 9 digits.</p>
+      </div>
+
+      <div class="field">
+        <label for="dob">Date of Birth</label>
+        <input type="date" id="dob" name="dob">
+      </div>
+
+      <div class="field">
+        <label for="major">Major</label>
+        <select id="major" name="major">
+          <option value="">Select your major</option>
+          <option value="computer-engineering">Computer Engineering</option>
+          <option value="software">Software Engineering</option>
+          <option value="ai">Artificial Intelligence</option>
+          <option value="data-science">Data Science</option>
+          <option value="cybersecurity">Cybersecurity</option>
+        </select>
+      </div>
+
+      <!-- Bonus: range slider with a live value -->
+      <div class="field">
+        <label for="exp">Years of coding experience</label>
+        <div class="range">
+          <input type="range" id="exp" name="exp" min="0" max="10" value="0">
+          <output id="exp-out" for="exp">0</output>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Account Info</legend>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="you@gachon.ac.kr" required autocomplete="email">
+        <p class="hint">Required. Must be a valid email address.</p>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="At least 8 characters" required minlength="8" autocomplete="new-password">
+        <p class="hint">Required. At least 8 characters.</p>
+      </div>
+
+      <div class="field">
+        <label for="phone">Phone</label>
+        <input type="text" id="phone" name="phone" placeholder="010-1234-5678" pattern="\d{3}-\d{4}-\d{4}" inputmode="tel" title="Format: 010-1234-5678" autocomplete="tel">
+        <p class="hint">Optional. Format: 010-1234-5678.</p>
+      </div>
+    </fieldset>
+
+    <div class="terms">
+      <input type="checkbox" id="terms" name="terms" required>
+      <label for="terms">I agree to the terms</label>
+    </div>
+
+    <button type="submit">Register</button>
+  </form>
+
+  <p id="done" role="status">Registration complete. Welcome!</p>
+</main>
+
+<script>
+  const form = document.getElementById('reg-form');
+  const exp = document.getElementById('exp');
+  const expOut = document.getElementById('exp-out');
+  const done = document.getElementById('done');
+
+  // Bonus: live value for the slider
+  exp.addEventListener('input', () => { expOut.textContent = exp.value; });
+
+  // "submit" only fires when every field passes the browser's validation.
+  // There is no server on GitHub Pages, so we stop the real POST and confirm here.
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    form.reset();
+    expOut.textContent = '0';
+    done.classList.add('show');
+  });
+
+  form.addEventListener('input', () => done.classList.remove('show'));
+</script>
+</body>
+</html>
