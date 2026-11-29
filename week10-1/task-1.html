@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git &amp; GitHub · Week 10 (Week 9 Monday guide)</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+pre{margin:0;padding:14px 16px;overflow-x:auto;background:#0b1f1c;color:#d7f5ef;border-radius:10px;font:14px/1.7 ui-monospace,monospace}
+.links a{font-weight:700}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to main content</a>
+<main id="content">
+  <h1>Git &amp; version control</h1>
+  <p class="sub">My first repository, pushed from my computer and published with GitHub Pages.</p>
+
+  <section class="card links">
+    <h2 style="margin-top:0">Submission links</h2>
+    <p>Repository: <a href="https://github.com/cidkagehon-hue/webpro-w9">github.com/cidkagehon-hue/webpro-w9</a></p>
+    <p>Live site: <a href="https://cidkagehon-hue.github.io/webpro-w9/">cidkagehon-hue.github.io/webpro-w9</a></p>
+    <p>Custom 404 (Exercise 3): <a href="https://cidkagehon-hue.github.io/webpro-w9/this-does-not-exist.html">try a missing page</a></p>
+    <p class="muted">Preview the page here: <a href="webpro-w9/index.html">index.html</a> · <a href="webpro-w9/404.html">404.html</a></p>
+  </section>
+
+  <h2>Commands I used</h2>
+  <pre>$ mkdir webpro-w9 &amp;&amp; cd webpro-w9
+$ git init
+$ git add index.html 404.html
+$ git commit -m "Add home page with my name and date, and a custom 404 page"
+$ git branch -M main
+$ git remote add origin https://github.com/cidkagehon-hue/webpro-w9.git
+$ git push -u origin main</pre>
+
+  <h2>What each step does</h2>
+  <ol class="card">
+    <li><code>git init</code> turns the folder into a repository by creating the hidden <code>.git/</code> folder.</li>
+    <li><code>git add</code> moves the files into the staging area: the changes I want in the next snapshot.</li>
+    <li><code>git commit</code> saves that snapshot permanently, with a message that says what changed.</li>
+    <li><code>git remote add origin</code> links my local repository to the empty repo on GitHub.</li>
+    <li><code>git push -u origin main</code> uploads my commits. After this, plain <code>git push</code> is enough.</li>
+    <li>On GitHub: Settings → Pages → Deploy from a branch → <code>main</code> → <code>/ (root)</code> → Save.</li>
+  </ol>
+</main>
+</body>
+</html>
