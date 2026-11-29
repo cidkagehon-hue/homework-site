@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive Color Palette · Week 4 Friday</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+.palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin:18px 0}
+.box{height:110px;border:0;border-radius:12px;cursor:pointer;color:#fff;font:700 1rem ui-monospace,monospace;text-shadow:0 1px 3px rgba(0,0,0,.55);transition:transform .3s,height .3s,box-shadow .3s;display:flex;align-items:flex-end;justify-content:center;padding:10px}
+.box span{opacity:0;transition:opacity .3s}
+.box.expanded{height:170px;transform:scale(1.04);box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.box.expanded span{opacity:1}
+#hexInput{width:150px;font-family:ui-monospace,monospace}
+</style>
+</head>
+<body>
+<main>
+  <h1>Interactive color palette</h1>
+  <p class="sub">Click a color to see its hex code. Double-click a color to remove it.</p>
+
+  <form id="addForm" class="row" novalidate>
+    <label for="hexInput">Hex color</label>
+    <input id="hexInput" type="text" placeholder="#ff8800" maxlength="7" autocomplete="off">
+    <button type="submit">Add Color</button>
+    <button type="button" class="ghost" id="exportBtn">Export PNG</button>
+    <button type="button" class="ghost" id="resetBtn">Reset</button>
+  </form>
+  <p class="status" id="msg" role="status"></p>
+
+  <div class="palette" id="palette"></div>
+</main>
+
+<script>
+  const DEFAULTS = ['#0f766e', '#2563eb', '#f59e0b', '#db2777', '#7c3aed', '#16a34a'];
+  const KEY = 'week4-palette';
+  const palette = document.getElementById('palette');
+  const input = document.getElementById('hexInput');
+  const msg = document.getElementById('msg');
+
+  // ---- localStorage (extra credit) ----
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || DEFAULTS.slice(); }
+    catch (e) { return DEFAULTS.slice(); }
+  }
+  function save() {
+    const colors = [...palette.children].map((b) => b.dataset.hex);
+    try { localStorage.setItem(KEY, JSON.stringify(colors)); } catch (e) {}
+  }
+
+  // ---- create one box ----
+  function addBox(hex) {
+    const box = document.createElement('button');
+    box.className = 'box';
+    box.type = 'button';
+    box.dataset.hex = hex;
+    box.style.background = hex;
+    box.setAttribute('aria-label', 'Color ' + hex);
+    const code = document.createElement('span');
+    code.textContent = hex.toUpperCase();   // textContent: shows the hex code
+    box.appendChild(code);
+    palette.appendChild(box);
+  }
+
+  // Required: click to expand (classList.toggle + CSS transition)
+  palette.addEventListener('click', (e) => {
+    const box = e.target.closest('.box');
+    if (box) box.classList.toggle('expanded');
+  });
+
+  // Challenge: double-click removes a box
+  palette.addEventListener('dblclick', (e) => {
+    const box = e.target.closest('.box');
+    if (!box) return;
+    box.remove();
+    save();
+    msg.textContent = 'Removed ' + box.dataset.hex.toUpperCase() + '.';
+  });
+
+  // Challenge: add a color from the text input
+  document.getElementById('addForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    let hex = input.value.trim().toLowerCase();
+    if (!hex.startsWith('#')) hex = '#' + hex;
+    if (!/^#([0-9a-f]{3}|[0-9a-f]{6})$/.test(hex)) {
+      msg.className = 'status error';
+      msg.textContent = 'Enter a hex color like #ff8800 or #f80.';
+      return;
+    }
+    addBox(hex);
+    save();
+    input.value = '';
+    msg.className = 'status';
+    msg.textContent = 'Added ' + hex.toUpperCase() + '.';
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    palette.textContent = '';
+    DEFAULTS.forEach(addBox);
+    save();
+    msg.textContent = 'Palette reset.';
+  });
+
+  // Bonus: export the palette as a PNG with <canvas>
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    const colors = [...palette.children].map((b) => b.dataset.hex);
+    if (!colors.length) { msg.textContent = 'Add a color first.'; return; }
+    const w = 160, h = 200;
+    const canvas = document.createElement('canvas');
+    canvas.width = w * colors.length; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    colors.forEach((c, i) => {
+      ctx.fillStyle = c; ctx.fillRect(i * w, 0, w, h - 40);
+      ctx.fillStyle = '#fff'; ctx.fillRect(i * w, h - 40, w, 40);
+      ctx.fillStyle = '#12302c'; ctx.font = 'bold 18px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(c.toUpperCase(), i * w + w / 2, h - 14);
+    });
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'my-palette.png';
+    a.click();
+  });
+
+  // Restore on reload
+  load().forEach(addBox);
+</script>
+</body>
+</html>
