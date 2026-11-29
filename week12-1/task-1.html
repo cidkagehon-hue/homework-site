@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shopping Cart · Week 12 Monday (React)</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+main{max-width:1060px}
+.shop{display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start}
+@media(max-width:760px){.shop{grid-template-columns:1fr}}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.product{padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;text-align:center}
+.pic{display:flex;align-items:center;justify-content:center;height:96px;margin-bottom:8px;font-size:3.2rem;background:var(--bg);border-radius:10px}
+.product h2{margin:0;font-size:1rem}
+.product p{margin:2px 0 10px;font-weight:700}
+.product button{width:100%}
+.cart{position:sticky;top:16px;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.cart h2{margin:0 0 10px}
+.line{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.line .name{font-weight:600}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{padding:2px 10px;min-width:32px}
+.qty .rm{color:var(--bad);background:transparent;border:1px solid var(--bad)}
+.total{display:flex;justify-content:space-between;padding-top:12px;border-top:2px solid var(--ink);font-size:1.15rem;font-weight:800}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+</head>
+<body>
+<main id="root"><p class="muted">Loading React…</p></main>
+
+<script type="text/babel">
+const { useState } = React;
+
+const PRODUCTS = [
+  { id: 1, name: 'Campus Hoodie', price: 39000, image: '🧥' },
+  { id: 2, name: 'Notebook Set', price: 8500, image: '📓' },
+  { id: 3, name: 'Coffee Tumbler', price: 15000, image: '☕' },
+  { id: 4, name: 'Backpack', price: 54000, image: '🎒' },
+  { id: 5, name: 'Headphones', price: 72000, image: '🎧' },
+  { id: 6, name: 'Desk Lamp', price: 26000, image: '💡' },
+];
+
+const won = (n) => n.toLocaleString('ko-KR') + '원';
+
+function ProductList({ onAdd }) {
+  return (
+    <section aria-label="Products" className="products">
+      {PRODUCTS.map((p) => (
+        <article key={p.id} className="product">
+          <div className="pic" role="img" aria-label={p.name}>{p.image}</div>
+          <h2>{p.name}</h2>
+          <p>{won(p.price)}</p>
+          <button onClick={() => onAdd(p)}>Add to cart</button>
+        </article>
+      ))}
+    </section>
+  );
+}
+
+function CartPanel({ items, onChange, onRemove, onClear }) {
+  // Derived during render: no extra state needed for the total
+  const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const count = items.reduce((sum, i) => sum + i.qty, 0);
+  return (
+    <aside className="cart" aria-label="Shopping cart">
+      <h2>Cart ({count})</h2>
+      {items.length === 0 && <p className="muted">Your cart is empty. Add something you like.</p>}
+      {items.map((i) => (
+        <div key={i.id} className="line">
+          <span className="name">{i.image} {i.name}</span>
+          <span>{won(i.price * i.qty)}</span>
+          <div className="qty">
+            <button aria-label={'Decrease ' + i.name} onClick={() => onChange(i.id, -1)}>−</button>
+            <span aria-live="polite">{i.qty}</span>
+            <button aria-label={'Increase ' + i.name} onClick={() => onChange(i.id, 1)}>+</button>
+            <button className="rm" onClick={() => onRemove(i.id)}>Remove</button>
+          </div>
+        </div>
+      ))}
+      <div className="total"><span>Total</span><span>{won(total)}</span></div>
+      {items.length > 0 && <button className="ghost" style={{ width: '100%', marginTop: 12 }} onClick={onClear}>Clear cart</button>}
+    </aside>
+  );
+}
+
+// Owns the state and passes data + handlers down (lifting state up)
+function ShoppingCart() {
+  const [cart, setCart] = useState([]);
+
+  const add = (product) =>
+    setCart((prev) => prev.some((i) => i.id === product.id)
+      ? prev.map((i) => i.id === product.id ? { ...i, qty: i.qty + 1 } : i)
+      : [...prev, { ...product, qty: 1 }]);
+
+  const change = (id, delta) =>
+    setCart((prev) => prev
+      .map((i) => i.id === id ? { ...i, qty: i.qty + delta } : i)
+      .filter((i) => i.qty > 0));
+
+  const remove = (id) => setCart((prev) => prev.filter((i) => i.id !== id));
+
+  return (
+    <div className="shop">
+      <ProductList onAdd={add} />
+      <CartPanel items={cart} onChange={change} onRemove={remove} onClear={() => setCart([])} />
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <>
+      <h1>Campus shop</h1>
+      <p className="sub">React state practice: the cart never mutates, every update makes a new array.</p>
+      <ShoppingCart />
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
