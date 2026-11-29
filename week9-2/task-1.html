@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance Audit · Week 9 Friday</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+figcaption{margin-top:6px;font-weight:600}
+.missing{padding:40px 16px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:10px}
+ol li{margin-bottom:10px}
+code{padding:1px 5px;background:var(--line);border-radius:4px;font-size:.9em}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to main content</a>
+<main id="content">
+  <h1>Performance audit</h1>
+  <p class="sub">Lighthouse performance score of my homework hub, before and after optimizing it.</p>
+
+  <section class="card">
+    <h2 style="margin-top:0">Summary</h2>
+    <p>My hub already scored 100 for Performance on the first run (30 November 2026), so I used this task to keep it fast as it grows: it now links more than 100 homework pages.
+      I made the page script non-blocking, kept heavy content loading only when needed, shared one cached stylesheet across all homework pages, and added a page description, which fixed the only SEO warning (90).</p>
+    <p class="muted">Site: <a href="https://cidkagehon-hue.github.io/homework-site/">cidkagehon-hue.github.io/homework-site</a> · Tool: PageSpeed Insights (Lighthouse), mobile.</p>
+  </section>
+
+  <h2>Scores</h2>
+  <div class="shots">
+    <figure>
+      <img src="before.png" alt="Lighthouse performance score before the optimizations" width="600" height="400" loading="lazy"
+           onerror="this.outerHTML='<div class=missing>Before screenshot: add before.png to this folder</div>'">
+      <figcaption>Before</figcaption>
+    </figure>
+    <figure>
+      <img src="after.png" alt="Lighthouse performance score after the optimizations" width="600" height="400" loading="lazy"
+           onerror="this.outerHTML='<div class=missing>After screenshot: add after.png to this folder</div>'">
+      <figcaption>After</figcaption>
+    </figure>
+  </div>
+
+  <h2>Optimizations I applied</h2>
+  <ol class="card">
+    <li><strong>Non-blocking JavaScript.</strong> Added <code>defer</code> to <code>script.js</code>, so the browser draws the page before running the script.</li>
+    <li><strong>Lazy loading.</strong> The 560 KB presentation PDF and every homework preview load only when you open them
+      (<code>loading="lazy"</code> on the iframe, and the preview frame stays empty until you click a box).</li>
+    <li><strong>Lighter first load.</strong> All homework pages share one small stylesheet (<code>assets/hw.css</code>) that the browser caches once,
+      instead of each page carrying its own copy of the same CSS.</li>
+    <li><strong>Less layout shift.</strong> Images on the report pages have <code>width</code> and <code>height</code>, so the page doesn't jump while they load.</li>
+  </ol>
+</main>
+</body>
+</html>
