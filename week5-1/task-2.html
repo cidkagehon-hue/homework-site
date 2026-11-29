@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counter · Week 5</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+main{max-width:420px;text-align:center}
+.count{margin:10px 0;font-size:5rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.count.neg{color:var(--bad)}
+.count.pos{color:var(--ok)}
+.row{justify-content:center}
+#stepInput{width:80px;text-align:center}
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>Counter</h1>
+  <p class="sub">A variable, three functions and a few click events.</p>
+
+  <p class="count" id="count" aria-live="polite">0</p>
+  <p class="muted" id="note">Ready to count.</p>
+
+  <div class="row">
+    <button id="minus" aria-label="Subtract">− Subtract</button>
+    <button id="plus" aria-label="Add">+ Add</button>
+    <button id="reset" class="ghost">Reset</button>
+  </div>
+  <p class="row" style="margin-top:16px">
+    <label for="stepInput">Step size</label>
+    <input id="stepInput" type="number" min="1" max="100" value="1">
+  </p>
+</main>
+
+<script>
+  let count = 0;
+  const countEl = document.getElementById('count');
+  const noteEl = document.getElementById('note');
+  const stepEl = document.getElementById('stepInput');
+
+  function step() {
+    const s = Number(stepEl.value);
+    return s >= 1 && s <= 100 ? s : 1;
+  }
+
+  function render() {
+    countEl.textContent = count;
+    countEl.className = 'count' + (count > 0 ? ' pos' : count < 0 ? ' neg' : '');
+    if (count === 0) noteEl.textContent = 'Back to zero.';
+    else if (count % 10 === 0) noteEl.textContent = 'A multiple of 10!';
+    else noteEl.textContent = count > 0 ? 'Counting up.' : 'Below zero.';
+  }
+
+  function add() { count += step(); render(); }
+  function subtract() { count -= step(); render(); }
+  function reset() { count = 0; render(); }
+
+  document.getElementById('plus').addEventListener('click', add);
+  document.getElementById('minus').addEventListener('click', subtract);
+  document.getElementById('reset').addEventListener('click', reset);
+
+  // Keyboard shortcuts: + / - / 0
+  document.addEventListener('keydown', (e) => {
+    if (e.target === stepEl) return;
+    if (e.key === '+' || e.key === '=') add();
+    if (e.key === '-') subtract();
+    if (e.key === '0') reset();
+  });
+</script>
+</body>
+</html>

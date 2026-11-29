@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript Basics · Week 5</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+section.card h2{margin:0 0 4px}
+.num{display:inline-block;margin-right:8px;color:var(--ac);font-weight:800}
+.out{min-height:1.6em;margin:10px 0 0;font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0;padding:0;list-style:none}
+.chips li{padding:4px 12px;border:1px solid var(--ac);border-radius:20px;color:var(--ac);font-weight:600}
+input{min-width:0}
+</style>
+</head>
+<body>
+<main>
+  <h1>JavaScript basics</h1>
+  <p class="sub">Six small exercises: changing content, reading input, conditions, loops, arrays and localStorage.</p>
+
+  <section class="card">
+    <h2><span class="num">1</span>Change the content</h2>
+    <p id="motto">Learning web programming one week at a time.</p>
+    <button id="mottoBtn">Change text</button>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span>Greeting</h2>
+    <div class="row">
+      <label for="nameInput">Your name</label>
+      <input id="nameInput" type="text" placeholder="Ankhaa">
+      <button id="greetBtn">Greet me</button>
+    </div>
+    <p class="out" id="greetOut" aria-live="polite"></p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span>Grade checker (if / else)</h2>
+    <div class="row">
+      <label for="scoreInput">Score (0–100)</label>
+      <input id="scoreInput" type="number" min="0" max="100" style="width:110px">
+      <button id="gradeBtn">Check grade</button>
+    </div>
+    <p class="out" id="gradeOut" aria-live="polite"></p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">4</span>Times table (for loop)</h2>
+    <div class="row">
+      <label for="tableInput">Number</label>
+      <input id="tableInput" type="number" min="1" max="20" value="7" style="width:90px">
+      <button id="tableBtn">Show table</button>
+    </div>
+    <p class="out" id="tableOut" aria-live="polite"></p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">5</span>My semester courses (array)</h2>
+    <p class="muted">Built from a JavaScript array with forEach.</p>
+    <ul class="chips" id="courseList"></ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">6</span>Remember my goal (localStorage)</h2>
+    <div class="row">
+      <label for="goalInput">Goal this week</label>
+      <input id="goalInput" type="text" placeholder="Finish the React homework">
+      <button id="saveGoal">Save</button>
+      <button id="clearGoal" class="ghost">Clear</button>
+    </div>
+    <p class="out" id="goalOut" aria-live="polite"></p>
+  </section>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  // 1. Change content
+  const mottos = ['Learning web programming one week at a time.', 'HTML gives structure, CSS gives style, JavaScript gives behavior.', 'Small steps every day add up.'];
+  let mottoIndex = 0;
+  $('mottoBtn').addEventListener('click', () => {
+    mottoIndex = (mottoIndex + 1) % mottos.length;
+    $('motto').textContent = mottos[mottoIndex];
+  });
+
+  // 2. Read user input
+  $('greetBtn').addEventListener('click', () => {
+    const name = $('nameInput').value.trim();
+    const hour = new Date().getHours();
+    const part = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+    $('greetOut').textContent = name ? part + ', ' + name + '!' : 'Type your name first.';
+  });
+
+  // 3. Conditions
+  $('gradeBtn').addEventListener('click', () => {
+    const raw = $('scoreInput').value;
+    const s = Number(raw);
+    let msg;
+    if (raw === '' || s < 0 || s > 100) msg = 'Enter a score between 0 and 100.';
+    else if (s >= 90) msg = s + ' → A. Excellent!';
+    else if (s >= 80) msg = s + ' → B. Good work.';
+    else if (s >= 70) msg = s + ' → C. Keep going.';
+    else if (s >= 60) msg = s + ' → D. You passed.';
+    else msg = s + ' → F. Let\'s review together.';
+    $('gradeOut').textContent = msg;
+  });
+
+  // 4. Loop
+  $('tableBtn').addEventListener('click', () => {
+    const n = Number($('tableInput').value);
+    if (!n || n < 1 || n > 20) { $('tableOut').textContent = 'Pick a number from 1 to 20.'; return; }
+    const rows = [];
+    for (let i = 1; i <= 9; i++) rows.push(n + ' × ' + i + ' = ' + n * i);
+    $('tableOut').textContent = rows.join('   ·   ');
+  });
+
+  // 5. Array
+  const courses = ['Web Programming', 'Data Structures', 'Computer Networks', 'Discrete Math', 'Information Security'];
+  courses.forEach((c) => {
+    const li = document.createElement('li');
+    li.textContent = c;
+    $('courseList').appendChild(li);
+  });
+
+  // 6. localStorage
+  function showGoal() {
+    let goal = null;
+    try { goal = localStorage.getItem('week5-goal'); } catch (e) {}
+    $('goalOut').textContent = goal ? 'Saved goal: ' + goal : 'No goal saved yet.';
+  }
+  $('saveGoal').addEventListener('click', () => {
+    const g = $('goalInput').value.trim();
+    if (!g) { $('goalOut').textContent = 'Write a goal first.'; return; }
+    try { localStorage.setItem('week5-goal', g); } catch (e) {}
+    $('goalInput').value = '';
+    showGoal();
+  });
+  $('clearGoal').addEventListener('click', () => {
+    try { localStorage.removeItem('week5-goal'); } catch (e) {}
+    showGoal();
+  });
+  showGoal();
+</script>
+</body>
+</html>
