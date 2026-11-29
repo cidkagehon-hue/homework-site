@@ -8,15 +8,21 @@ function showView(id) {
   window.scrollTo(0, 0);
 }
 
+let lastFocus = null;
+
 function openPreview(src) {
+  lastFocus = document.activeElement;     // remember where the user was
   frame.src = src;
   openLink.href = src;
   previewArea.hidden = false;
+  document.querySelector('#close-btn').focus();
 }
 
 function closePreview() {
+  if (previewArea.hidden) return;
   previewArea.hidden = true;
   frame.src = 'about:blank';
+  if (lastFocus) lastFocus.focus();       // give focus back
 }
 
 // One listener for the whole page (event delegation)

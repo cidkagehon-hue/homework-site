@@ -1,6 +1,6 @@
 #!/bin/bash
 cd "$(dirname "$0")"
-LAST_WEEK=8        # change this number to show more weeks
+LAST_WEEK=13       # change this number to show more weeks
 
 count() { ls $1 2>/dev/null | wc -l | tr -d ' '; }
 
@@ -12,14 +12,17 @@ cat <<'EOF'
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ankhaa's Homework Hub</title>
+  <meta name="description" content="Ankhaa's weekly Web Programming (K0126002) homework at Gachon University: HTML, CSS, JavaScript, APIs and React.">
+  <meta name="theme-color" content="#0f766e">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <header>
     <h1>Ankhaa's Homework Hub</h1>
     <p>Web Programming · Gachon University</p>
   </header>
-  <main>
+  <main id="main" tabindex="-1">
     <section class="view" id="view-weeks">
       <h2>Choose a week</h2>
       <div class="week-grid">
@@ -97,7 +100,7 @@ done
 cat <<'EOF'
   </main>
 
-  <div id="preview-area" hidden>
+  <div id="preview-area" role="dialog" aria-modal="true" aria-label="Homework preview" hidden>
     <div class="preview-bar">
       <a id="open-link" href="#" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a>
       <button id="close-btn">Close</button>
@@ -108,7 +111,7 @@ cat <<'EOF'
   <footer>
     <p>&copy; 2026 Ankhaa</p>
   </footer>
-  <script src="script.js"></script>
+  <script src="script.js" defer></script>
 </body>
 </html>
 EOF

@@ -4,32 +4,40 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ankhaa's Homework Hub</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <meta name="description" content="Ankhaa's weekly Web Programming (K0126002) homework at Gachon University: HTML, CSS, JavaScript, APIs and React.">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <header>
     <h1>Ankhaa's Homework Hub</h1>
     <p>Web Programming · Gachon University</p>
   </header>
-  <main>
+  <main id="main" tabindex="-1">
     <section class="view" id="view-weeks">
       <h2>Choose a week</h2>
       <div class="week-grid">
         <button class="week-card" data-target="week-1"><span class="week-name">Group Presentation</span><span class="week-info">Personal finance project</span></button>
         <button class="week-card" data-target="week-2"><span class="week-name">Week 2</span><span class="week-info">33 assignments</span></button>
         <button class="week-card" data-target="week-3"><span class="week-name">Week 3</span><span class="week-info">52 assignments</span></button>
-        <button class="week-card empty" disabled><span class="week-name">Week 4</span><span class="week-info">Coming soon</span></button>
+        <button class="week-card" data-target="week-4"><span class="week-name">Week 4</span><span class="week-info">5 assignments</span></button>
         <button class="week-card empty" disabled><span class="week-name">Week 5</span><span class="week-info">Coming soon</span></button>
-        <button class="week-card empty" disabled><span class="week-name">Week 6</span><span class="week-info">Coming soon</span></button>
-        <button class="week-card empty" disabled><span class="week-name">Week 7</span><span class="week-info">Coming soon</span></button>
+        <button class="week-card" data-target="week-6"><span class="week-name">Week 6</span><span class="week-info">9 assignments</span></button>
+        <button class="week-card" data-target="week-7"><span class="week-name">Week 7</span><span class="week-info">1 assignments</span></button>
         <button class="week-card empty" disabled><span class="week-name">Week 8</span><span class="week-info">Coming soon</span></button>
+        <button class="week-card" data-target="week-9"><span class="week-name">Week 9</span><span class="week-info">2 assignments</span></button>
+        <button class="week-card" data-target="week-10"><span class="week-name">Week 10</span><span class="week-info">2 assignments</span></button>
+        <button class="week-card" data-target="week-11"><span class="week-name">Week 11</span><span class="week-info">2 assignments</span></button>
+        <button class="week-card" data-target="week-12"><span class="week-name">Week 12</span><span class="week-info">2 assignments</span></button>
+        <button class="week-card" data-target="week-13"><span class="week-name">Week 13</span><span class="week-info">2 assignments</span></button>
       </div>
     </section>
     <section class="view" id="week-1" hidden>
       <button class="back-btn" data-target="view-weeks">← All weeks</button>
       <h2>Group Presentation</h2>
-      <div class="presentation-embed" style="width:100%;height:78vh;min-height:480px;">
-        <iframe src="FINORA_Personal_Finance_Presentation.pdf" title="Group Presentation slides" loading="lazy" style="display:block;width:100%;height:100%;border:0;"></iframe>
+      <div class="presentation-embed">
+        <iframe src="FINORA_Personal_Finance_Presentation.pdf" title="Group Presentation slides" loading="lazy"></iframe>
       </div>
     </section>
     <section class="view" id="week-2" hidden>
@@ -163,9 +171,196 @@
         <a class="box" href="week3-2/topic-15.html" data-src="week3-2/topic-15.html">Topic 15</a>
       </div>
     </section>
+    <section class="view" id="week-4" hidden>
+      <button class="back-btn" data-target="view-weeks">← All weeks</button>
+      <h2>Week 4</h2>
+      <div class="week-grid">
+        <button class="week-card" data-target="week-4-mon"><span class="week-name">Monday</span><span class="week-info">4 assignments</span></button>
+        <button class="week-card" data-target="week-4-fri"><span class="week-name">Friday</span><span class="week-info">1 assignments</span></button>
+      </div>
+    </section>
+    <section class="view" id="week-4-mon" hidden>
+      <button class="back-btn" data-target="week-4">← Week 4</button>
+      <h2>Week 4 · Monday</h2>
+      <h3>Tasks</h3>
+      <div class="box-grid">
+        <a class="box" href="week4-1/task-1.html" data-src="week4-1/task-1.html">Task 1</a>
+        <a class="box" href="week4-1/task-2.html" data-src="week4-1/task-2.html">Task 2</a>
+        <a class="box" href="week4-1/task-3.html" data-src="week4-1/task-3.html">Task 3</a>
+        <a class="box" href="week4-1/task-4.html" data-src="week4-1/task-4.html">Task 4</a>
+      </div>
+    </section>
+    <section class="view" id="week-4-fri" hidden>
+      <button class="back-btn" data-target="week-4">← Week 4</button>
+      <h2>Week 4 · Friday</h2>
+      <h3>Tasks</h3>
+      <div class="box-grid">
+        <a class="box" href="week4-2/task-1.html" data-src="week4-2/task-1.html">Task 1</a>
+      </div>
+    </section>
+    <section class="view" id="week-6" hidden>
+      <button class="back-btn" data-target="view-weeks">← All weeks</button>
+      <h2>Week 6</h2>
+      <div class="week-grid">
+        <button class="week-card" data-target="week-6-mon"><span class="week-name">Monday</span><span class="week-info">3 assignments</span></button>
+        <button class="week-card" data-target="week-6-fri"><span class="week-name">Friday</span><span class="week-info">6 assignments</span></button>
+      </div>
+    </section>
+    <section class="view" id="week-6-mon" hidden>
+      <button class="back-btn" data-target="week-6">← Week 6</button>
+      <h2>Week 6 · Monday</h2>
+      <h3>Tasks</h3>
+      <div class="box-grid">
+        <a class="box" href="week6-1/task-1.html" data-src="week6-1/task-1.html">Task 1</a>
+        <a class="box" href="week6-1/task-2.html" data-src="week6-1/task-2.html">Task 2</a>
+        <a class="box" href="week6-1/task-3.html" data-src="week6-1/task-3.html">Task 3</a>
+      </div>
+    </section>
+    <section class="view" id="week-6-fri" hidden>
+      <button class="back-btn" data-target="week-6">← Week 6</button>
+      <h2>Week 6 · Friday</h2>
+      <h3>Tasks</h3>
+      <div class="box-grid">
+        <a class="box" href="week6-2/task-1.html" data-src="week6-2/task-1.html">Task 1</a>
+        <a class="box" href="week6-2/task-2.html" data-src="week6-2/task-2.html">Task 2</a>
+        <a class="box" href="week6-2/task-3.html" data-src="week6-2/task-3.html">Task 3</a>
+        <a class="box" href="week6-2/task-4.html" data-src="week6-2/task-4.html">Task 4</a>
+        <a class="box" href="week6-2/task-5.html" data-src="week6-2/task-5.html">Task 5</a>
+        <a class="box" href="week6-2/task-6.html" data-src="week6-2/task-6.html">Task 6</a>
+      </div>
+    </section>
+    <section class="view" id="week-7" hidden>
+      <button class="back-btn" data-target="view-weeks">← All weeks</button>
+      <h2>Week 7</h2>
+      <div class="week-grid">
+        <button class="week-card empty" disabled><span class="week-name">Monday</span><span class="week-info">Coming soon</span></button>
+        <button class="week-card" data-target="week-7-fri"><span class="week-name">Friday</span><span class="week-info">1 assignments</span></button>
+      </div>
+    </section>
+    <section class="view" id="week-7-fri" hidden>
+      <button class="back-btn" data-target="week-7">← Week 7</button>
+      <h2>Week 7 · Friday</h2>
+      <h3>Tasks</h3>
+      <div class="box-grid">
+        <a class="box" href="week7-2/task-1.html" data-src="week7-2/task-1.html">Task 1</a>
+      </div>
+    </section>
+    <section class="view" id="week-9" hidden>
+      <button class="back-btn" data-target="view-weeks">← All weeks</button>
+      <h2>Week 9</h2>
+      <div class="week-grid">
+        <button class="week-card" data-target="week-9-mon"><span class="week-name">Monday</span><span class="week-info">1 assignments</span></button>
+        <button class="week-card" data-target="week-9-fri"><span class="week-name">Friday</span><span class="week-info">1 assignments</span></button>
+      </div>
+    </section>
+    <section class="view" id="week-9-mon" hidden>
+      <button class="back-btn" data-target="week-9">← Week 9</button>
+      <h2>Week 9 · Monday</h2>
+      <h3>Tasks</h3>
+      <div class="box-grid">
+        <a class="box" href="week9-1/task-1.html" data-src="week9-1/task-1.html">Task 1</a>
+      </div>
+    </section>
+    <section class="view" id="week-9-fri" hidden>
+      <button class="back-btn" data-target="week-9">← Week 9</button>
+      <h2>Week 9 · Friday</h2>
+      <h3>Tasks</h3>
+      <div class="box-grid">
+        <a class="box" href="week9-2/task-1.html" data-src="week9-2/task-1.html">Task 1</a>
+      </div>
+    </section>
+    <section class="view" id="week-10" hidden>
+      <button class="back-btn" data-target="view-weeks">← All weeks</button>
+      <h2>Week 10</h2>
+      <div class="week-grid">
+        <button class="week-card" data-target="week-10-mon"><span class="week-name">Monday</span><span class="week-info">1 assignments</span></button>
+        <button class="week-card" data-target="week-10-fri"><span class="week-name">Friday</span><span class="week-info">1 assignments</span></button>
+      </div>
+    </section>
+    <section class="view" id="week-10-mon" hidden>
+      <button class="back-btn" data-target="week-10">← Week 10</button>
+      <h2>Week 10 · Monday</h2>
+      <h3>Tasks</h3>
+      <div class="box-grid">
+        <a class="box" href="week10-1/task-1.html" data-src="week10-1/task-1.html">Task 1</a>
+      </div>
+    </section>
+    <section class="view" id="week-10-fri" hidden>
+      <button class="back-btn" data-target="week-10">← Week 10</button>
+      <h2>Week 10 · Friday</h2>
+      <h3>Tasks</h3>
+      <div class="box-grid">
+        <a class="box" href="week10-2/task-1.html" data-src="week10-2/task-1.html">Task 1</a>
+      </div>
+    </section>
+    <section class="view" id="week-11" hidden>
+      <button class="back-btn" data-target="view-weeks">← All weeks</button>
+      <h2>Week 11</h2>
+      <div class="week-grid">
+        <button class="week-card empty" disabled><span class="week-name">Monday</span><span class="week-info">Coming soon</span></button>
+        <button class="week-card" data-target="week-11-fri"><span class="week-name">Friday</span><span class="week-info">2 assignments</span></button>
+      </div>
+    </section>
+    <section class="view" id="week-11-fri" hidden>
+      <button class="back-btn" data-target="week-11">← Week 11</button>
+      <h2>Week 11 · Friday</h2>
+      <h3>Tasks</h3>
+      <div class="box-grid">
+        <a class="box" href="week11-2/task-1.html" data-src="week11-2/task-1.html">Task 1</a>
+        <a class="box" href="week11-2/task-2.html" data-src="week11-2/task-2.html">Task 2</a>
+      </div>
+    </section>
+    <section class="view" id="week-12" hidden>
+      <button class="back-btn" data-target="view-weeks">← All weeks</button>
+      <h2>Week 12</h2>
+      <div class="week-grid">
+        <button class="week-card" data-target="week-12-mon"><span class="week-name">Monday</span><span class="week-info">1 assignments</span></button>
+        <button class="week-card" data-target="week-12-fri"><span class="week-name">Friday</span><span class="week-info">1 assignments</span></button>
+      </div>
+    </section>
+    <section class="view" id="week-12-mon" hidden>
+      <button class="back-btn" data-target="week-12">← Week 12</button>
+      <h2>Week 12 · Monday</h2>
+      <h3>Tasks</h3>
+      <div class="box-grid">
+        <a class="box" href="week12-1/task-1.html" data-src="week12-1/task-1.html">Task 1</a>
+      </div>
+    </section>
+    <section class="view" id="week-12-fri" hidden>
+      <button class="back-btn" data-target="week-12">← Week 12</button>
+      <h2>Week 12 · Friday</h2>
+      <h3>Tasks</h3>
+      <div class="box-grid">
+        <a class="box" href="week12-2/task-1.html" data-src="week12-2/task-1.html">Task 1</a>
+      </div>
+    </section>
+    <section class="view" id="week-13" hidden>
+      <button class="back-btn" data-target="view-weeks">← All weeks</button>
+      <h2>Week 13</h2>
+      <div class="week-grid">
+        <button class="week-card" data-target="week-13-mon"><span class="week-name">Monday</span><span class="week-info">1 assignments</span></button>
+        <button class="week-card" data-target="week-13-fri"><span class="week-name">Friday</span><span class="week-info">1 assignments</span></button>
+      </div>
+    </section>
+    <section class="view" id="week-13-mon" hidden>
+      <button class="back-btn" data-target="week-13">← Week 13</button>
+      <h2>Week 13 · Monday</h2>
+      <h3>Tasks</h3>
+      <div class="box-grid">
+        <a class="box" href="week13-1/task-1.html" data-src="week13-1/task-1.html">Task 1</a>
+      </div>
+    </section>
+    <section class="view" id="week-13-fri" hidden>
+      <button class="back-btn" data-target="week-13">← Week 13</button>
+      <h2>Week 13 · Friday</h2>
+      <h3>Tasks</h3>
+      <div class="box-grid">
+        <a class="box" href="week13-2/task-1.html" data-src="week13-2/task-1.html">Task 1</a>
+      </div>
+    </section>
   </main>
 
-  <div id="preview-area" hidden>
+  <div id="preview-area" role="dialog" aria-modal="true" aria-label="Homework preview" hidden>
     <div class="preview-bar">
       <a id="open-link" href="#" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a>
       <button id="close-btn">Close</button>
@@ -176,6 +371,6 @@
   <footer>
     <p>&copy; 2026 Ankhaa</p>
   </footer>
-  <script src="script.js"></script>
+  <script src="script.js" defer></script>
 </body>
 </html>

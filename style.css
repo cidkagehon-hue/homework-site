@@ -85,7 +85,9 @@ h4 {
 .week-info { font-size: 0.85rem; color: var(--muted); }
 
 .week-card.empty {
-  opacity: 0.45;
+  color: var(--muted);
+  background: transparent;
+  border-color: var(--muted);
   border-style: dashed;
   cursor: not-allowed;
 }
@@ -103,7 +105,7 @@ h4 {
   border-radius: 999px;
   cursor: pointer;
 }
-.back-btn:hover { background: var(--accent); color: #ffffff; }
+.back-btn:hover { background: var(--primary); border-color: var(--primary); color: #ffffff; }
 
 .box-grid {
   display: grid;
@@ -198,4 +200,26 @@ footer {
     height: 70vh;
     min-height: 420px;
   }
+}
+
+/* 9. Accessibility: skip link + visible keyboard focus */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 200;
+  padding: 10px 16px;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--primary);
+  border-radius: 8px;
+}
+.skip-link:focus { left: 8px; }
+a:focus-visible, button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+main:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) {
+  .week-card, .box { transition: none; }
 }
