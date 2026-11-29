@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Profile Editor · Week 13 Monday (React)</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+main{max-width:640px}
+.field{margin-bottom:16px}
+.field > label,.field legend{display:block;margin-bottom:5px;font-weight:600}
+.field input[type=text],.field select,.field textarea{width:100%}
+.field textarea{min-height:100px;resize:vertical}
+fieldset.field{border:0;padding:0;margin:0 0 16px}
+.radios{display:flex;gap:16px}
+.radios label{font-weight:400;display:flex;gap:6px;align-items:center}
+[aria-invalid="true"]{border-color:var(--bad)!important}
+.msg{margin:4px 0 0;font-size:.85rem;color:var(--bad)}
+.counter{float:right;font-size:.85rem;color:var(--mut)}
+.counter.over{color:var(--bad);font-weight:700}
+.photo-row{display:flex;gap:14px;align-items:center}
+.avatar{width:84px;height:84px;border-radius:50%;object-fit:cover;background:var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.4rem;color:var(--ac);flex-shrink:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 6px 3px 12px;color:var(--ac);border:1px solid var(--ac);border-radius:20px;font-size:.9rem}
+.chip button{padding:0 7px;color:var(--ac);background:transparent;border:0;font-size:1rem;line-height:1.4}
+.preview{display:flex;gap:18px;align-items:flex-start}
+.preview h2{margin:0}
+.preview p{margin:2px 0}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+</head>
+<body>
+<main id="root"><p class="muted">Loading React…</p></main>
+
+<script type="text/babel">
+const { useState, useRef } = React;
+
+const MAJORS = ['Computer Engineering', 'Software Engineering', 'Artificial Intelligence', 'Cybersecurity', 'Data Science'];
+const BIO_MAX = 200;
+const EMPTY = { name: '', studentId: '', major: '', year: '', bio: '' };
+
+// Build an errors object: empty object = every field is valid
+function validate(v, hasPhoto) {
+  const e = {};
+  if (!v.name.trim()) e.name = 'Enter your name.';
+  if (!/^\d{10}$/.test(v.studentId)) e.studentId = 'Student ID must be exactly 10 digits.';
+  if (!v.major) e.major = 'Choose your major.';
+  if (!v.year) e.year = 'Choose your year.';
+  if (!v.bio.trim()) e.bio = 'Write a short bio.';
+  else if (v.bio.length >= BIO_MAX) e.bio = 'Keep your bio under ' + BIO_MAX + ' characters.';
+  if (!hasPhoto) e.photo = 'Choose a profile photo.';
+  return e;
+}
+
+const initials = (name) => name.trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+
+function App() {
+  const [values, setValues] = useState(EMPTY);
+  const [errors, setErrors] = useState({});
+  const [photoUrl, setPhotoUrl] = useState('');
+  const [skills, setSkills] = useState([]);
+  const [skillInput, setSkillInput] = useState('');
+  const [submitted, setSubmitted] = useState(null);
+  const fileRef = useRef(null);            // file inputs can't be controlled: use a ref
+
+  // One handler for every field, using e.target.name
+  function handleChange(e) {
+    const { name, value } = e.target;
+    setValues((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
+  }
+
+  function handlePhoto() {
+    const file = fileRef.current.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setErrors((prev) => ({ ...prev, photo: 'Choose an image file (JPG, PNG, WebP).' }));
+      return;
+    }
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    setPhotoUrl(URL.createObjectURL(file));
+    setErrors((prev) => ({ ...prev, photo: undefined }));
+  }
+
+  // Stretch: Enter adds a skill tag
+  function handleSkillKey(e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const s = skillInput.trim();
+    if (s && !skills.includes(s) && skills.length < 10) setSkills([...skills, s]);
+    setSkillInput('');
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();                    // stop the page reload
+    const found = validate(values, !!photoUrl);
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      const first = document.querySelector('[aria-invalid="true"]');
+      if (first) first.focus();
+      return;
+    }
+    setSubmitted({ ...values, photoUrl, skills });
+  }
+
+  const err = (k) => errors[k] ? <p className="msg" id={k + '-err'}>{errors[k]}</p> : null;
+  const a11y = (k) => ({ 'aria-invalid': !!errors[k], 'aria-describedby': errors[k] ? k + '-err' : undefined });
+
+  return (
+    <>
+      <h1>Student profile editor</h1>
+      <p className="sub">Every field is required. Your profile preview appears after you save.</p>
+
+      <form className="card" onSubmit={handleSubmit} noValidate>
+        <div className="field">
+          <label htmlFor="name">Name</label>
+          <input id="name" name="name" type="text" value={values.name} onChange={handleChange} autoComplete="name" {...a11y('name')} />
+          {err('name')}
+        </div>
+
+        <div className="field">
+          <label htmlFor="studentId">Student ID</label>
+          <input id="studentId" name="studentId" type="text" inputMode="numeric" maxLength={10} placeholder="2024123456"
+            value={values.studentId} onChange={handleChange} {...a11y('studentId')} />
+          {err('studentId')}
+        </div>
+
+        <div className="field">
+          <label htmlFor="major">Major</label>
+          <select id="major" name="major" value={values.major} onChange={handleChange} {...a11y('major')}>
+            <option value="">Select your major</option>
+            {MAJORS.map((m) => <option key={m}>{m}</option>)}
+          </select>
+          {err('major')}
+        </div>
+
+        <fieldset className="field" {...a11y('year')}>
+          <legend>Year</legend>
+          <div className="radios">
+            {['1', '2', '3', '4'].map((y) => (
+              <label key={y}>
+                <input type="radio" name="year" value={y} checked={values.year === y} onChange={handleChange} /> Year {y}
+              </label>
+            ))}
+          </div>
+          {err('year')}
+        </fieldset>
+
+        <div className="field">
+          <label htmlFor="bio">Bio <span className={values.bio.length >= BIO_MAX ? 'counter over' : 'counter'}>{values.bio.length} / {BIO_MAX}</span></label>
+          <textarea id="bio" name="bio" value={values.bio} onChange={handleChange} {...a11y('bio')} />
+          {err('bio')}
+        </div>
+
+        <div className="field">
+          <label htmlFor="photo">Profile photo</label>
+          <div className="photo-row">
+            {photoUrl
+              ? <img className="avatar" src={photoUrl} alt="Selected profile photo" />
+              : <div className="avatar" aria-hidden="true">{initials(values.name) || '?'}</div>}
+            <input id="photo" type="file" accept="image/*" ref={fileRef} onChange={handlePhoto} {...a11y('photo')} />
+          </div>
+          {err('photo')}
+        </div>
+
+        <div className="field">
+          <label htmlFor="skill">Skills <span className="muted">(optional, press Enter to add)</span></label>
+          <input id="skill" type="text" value={skillInput} onChange={(e) => setSkillInput(e.target.value)} onKeyDown={handleSkillKey} placeholder="e.g. React" />
+          <div className="chips">
+            {skills.map((s) => (
+              <span key={s} className="chip">{s}
+                <button type="button" aria-label={'Remove ' + s} onClick={() => setSkills(skills.filter((x) => x !== s))}>×</button>
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <button type="submit">Save profile</button>
+      </form>
+
+      {submitted && (
+        <section className="card" aria-live="polite">
+          <h2 style={{ marginTop: 0 }}>Profile preview</h2>
+          <div className="preview">
+            <img className="avatar" src={submitted.photoUrl} alt={submitted.name} />
+            <div>
+              <h2>{submitted.name}</h2>
+              <p className="muted">ID {submitted.studentId} · Year {submitted.year}</p>
+              <p>{submitted.major}</p>
+              <p>{submitted.bio}</p>
+              <div className="chips">{submitted.skills.map((s) => <span key={s} className="tag">{s}</span>)}</div>
+            </div>
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
