@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather Dashboard · Week 12 Friday (React)</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+main{max-width:560px}
+form{display:flex;gap:10px;flex-wrap:wrap}
+form input{flex:1;min-width:160px}
+.widget{padding:24px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.place{margin:0;color:var(--mut);font-weight:600}
+.temp{margin:4px 0 0;font-size:3.4rem;font-weight:800;line-height:1.1}
+.desc{margin:4px 0 12px;font-size:1.15rem;color:var(--ac);font-weight:600}
+.facts{display:flex;gap:20px;flex-wrap:wrap;margin:0;color:var(--mut)}
+.facts b{color:var(--ink)}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+</head>
+<body>
+<main id="root"><p class="muted">Loading React…</p></main>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+function describe(code) {
+  if (code === 0) return 'Clear sky';
+  if (code <= 3) return 'Partly cloudy';
+  if (code <= 48) return 'Fog';
+  if (code <= 57) return 'Drizzle';
+  if (code <= 67) return 'Rain';
+  if (code <= 77) return 'Snow';
+  if (code <= 82) return 'Rain showers';
+  if (code <= 86) return 'Snow showers';
+  return 'Thunderstorm';
+}
+
+function App() {
+  const [query, setQuery] = useState('Seoul');                 // what the user is typing
+  const [place, setPlace] = useState({ name: 'Seoul, South Korea', lat: 37.5665, lon: 126.978 });
+  const [weather, setWeather] = useState(null);
+  const [status, setStatus] = useState('loading');             // loading | ready | error
+  const [error, setError] = useState('');
+
+  // Runs AFTER render, every time the coordinates change
+  useEffect(() => {
+    const controller = new AbortController();                  // cleanup cancels old requests
+
+    async function load() {
+      setStatus('loading');
+      try {
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + place.lat + '&longitude=' + place.lon
+          + '&current=temperature_2m,wind_speed_10m,weather_code';
+        const res = await fetch(url, { signal: controller.signal });
+        if (res.status === 429) throw new Error('Too many requests. Wait a minute and try again.');
+        if (res.status === 400) throw new Error('Those coordinates are not valid.');
+        if (!res.ok) throw new Error('The weather service returned an error (HTTP ' + res.status + ').');
+        const data = await res.json();
+        setWeather(data.current);
+        setStatus('ready');
+      } catch (err) {
+        if (err.name === 'AbortError') return;                 // a newer request replaced this one
+        setError(err.message === 'Failed to fetch' ? "Can't reach the weather service. Check your connection." : err.message);
+        setStatus('error');
+      }
+    }
+    load();
+    return () => controller.abort();
+  }, [place.lat, place.lon]);
+
+  // City name → coordinates with the Open-Meteo geocoding endpoint
+  async function searchCity(e) {
+    e.preventDefault();
+    const name = query.trim();
+    if (!name) return;
+    setStatus('loading');
+    try {
+      const res = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(name));
+      if (!res.ok) throw new Error('City search failed (HTTP ' + res.status + ').');
+      const data = await res.json();
+      if (!data.results || data.results.length === 0) throw new Error('No city called "' + name + '" was found. Check the spelling.');
+      const r = data.results[0];
+      setPlace({ name: r.name + ', ' + r.country, lat: r.latitude, lon: r.longitude });
+    } catch (err) {
+      setError(err.message === 'Failed to fetch' ? "Can't reach the city search. Check your connection." : err.message);
+      setStatus('error');
+    }
+  }
+
+  // Bonus: use the browser's location
+  function handleMyLocation() {
+    if (!navigator.geolocation) { setError('Your browser does not support location.'); setStatus('error'); return; }
+    setStatus('loading');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => setPlace({ name: 'Your location', lat: +pos.coords.latitude.toFixed(4), lon: +pos.coords.longitude.toFixed(4) }),
+      () => { setError('Location permission was denied. Search for a city instead.'); setStatus('error'); }
+    );
+  }
+
+  return (
+    <>
+      <h1>Weather dashboard</h1>
+      <p className="sub">Live data from Open-Meteo. No API key needed.</p>
+
+      <form onSubmit={searchCity}>
+        <label htmlFor="city" className="skip">City name</label>
+        <input id="city" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="City name, e.g. Busan" />
+        <button type="submit">Search</button>
+        <button type="button" className="ghost" onClick={handleMyLocation}>Use my location</button>
+      </form>
+
+      <div className="status" role="status">
+        {status === 'loading' && <><span className="spinner"></span>Loading…</>}
+      </div>
+
+      {status === 'error' && <p className="card err" role="alert">{error}</p>}
+
+      {status === 'ready' && weather && (
+        <section className="widget" aria-label="Current weather">
+          <p className="place">{place.name}</p>
+          <p className="temp">{weather.temperature_2m.toFixed(1)} °C</p>
+          <p className="desc">{describe(weather.weather_code)}</p>
+          <p className="facts">
+            <span>Wind <b>{weather.wind_speed_10m} km/h</b></span>
+            <span>Lat/Lon <b>{place.lat}, {place.lon}</b></span>
+          </p>
+        </section>
+      )}
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
