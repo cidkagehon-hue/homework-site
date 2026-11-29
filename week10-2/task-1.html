@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deploy to GitHub Pages · Week 10 (Week 9 Friday guide)</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+.check li{margin-bottom:8px}
+.check li::marker{content:"✓  ";color:var(--ok);font-weight:800}
+.links a{font-weight:700}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to main content</a>
+<main id="content">
+  <h1>Deploying the Book Search App</h1>
+  <p class="sub">My Week 7 lab, moved to its own repository and published with GitHub Pages.</p>
+
+  <section class="card links">
+    <h2 style="margin-top:0">Submission links</h2>
+    <p>Live app: <a href="https://cidkagehon-hue.github.io/webpro-book-search/">cidkagehon-hue.github.io/webpro-book-search</a></p>
+    <p>Repository: <a href="https://github.com/cidkagehon-hue/webpro-book-search">github.com/cidkagehon-hue/webpro-book-search</a></p>
+    <p class="muted">Preview here: <a href="webpro-book-search/index.html">index.html</a> · <a href="webpro-book-search/404.html">404.html</a></p>
+  </section>
+
+  <h2>Deployment checklist</h2>
+  <ul class="card check">
+    <li>All paths are relative, so nothing breaks under <code>/webpro-book-search/</code>.</li>
+    <li>File names are lowercase, because GitHub's servers are case-sensitive.</li>
+    <li>No <code>console.log</code> debug calls left in the code.</li>
+    <li>No API keys or secrets: Open Library needs none.</li>
+    <li><code>index.html</code> is in the repository root.</li>
+    <li>A custom <code>404.html</code> sends visitors back to the app.</li>
+    <li>Tested the live URL in a private window and on my phone.</li>
+  </ul>
+
+  <h2>Why it works on GitHub Pages</h2>
+  <p class="card">GitHub Pages only serves static files. My app is plain HTML, CSS and JavaScript, and the <code>fetch()</code> call to Open Library runs in the visitor's browser, so no server is needed.</p>
+</main>
+</body>
+</html>
