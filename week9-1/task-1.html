@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessibility Audit · Week 9 Monday</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+figcaption{margin-top:6px;font-weight:600}
+.missing{padding:40px 16px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:10px}
+ol li{margin-bottom:10px}
+code{padding:1px 5px;background:var(--line);border-radius:4px;font-size:.9em}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to main content</a>
+<main id="content">
+  <h1>Accessibility audit</h1>
+  <p class="sub">Lighthouse accessibility audit of my homework hub, before and after fixing it.</p>
+
+  <section class="card">
+    <h2 style="margin-top:0">What I audited</h2>
+    <p>Site: <a href="https://cidkagehon-hue.github.io/homework-site/">cidkagehon-hue.github.io/homework-site</a></p>
+    <p class="muted">Tool: Lighthouse (PageSpeed Insights), mobile. First run: 30 November 2026.</p>
+    <p>The hub already scored 100 for Accessibility, so instead of fixing failed audits I fixed problems Lighthouse can't detect automatically,
+      found by testing with the keyboard and checking contrast myself.</p>
+  </section>
+
+  <h2>Scores</h2>
+  <div class="shots">
+    <figure>
+      <img src="before.png" alt="Lighthouse accessibility score before the fixes" width="600" height="400" loading="lazy"
+           onerror="this.outerHTML='<div class=missing>Before screenshot: add before.png to this folder</div>'">
+      <figcaption>Before</figcaption>
+    </figure>
+    <figure>
+      <img src="after.png" alt="Lighthouse accessibility score after the fixes" width="600" height="400" loading="lazy"
+           onerror="this.outerHTML='<div class=missing>After screenshot: add after.png to this folder</div>'">
+      <figcaption>After</figcaption>
+    </figure>
+  </div>
+
+  <h2>Fixes I made</h2>
+  <ol class="card">
+    <li><strong>Added a skip link.</strong> The first thing a keyboard user reaches is now
+      <code>Skip to main content</code>, which jumps past the header (WCAG 2.4.1 Bypass Blocks, Level A).</li>
+    <li><strong>Fixed low color contrast.</strong> The "Coming soon" week cards used <code>opacity: .45</code>, which made their text fail the 4.5:1 ratio.
+      They now use solid muted colors that pass. The back button's hover text (white on light teal) was also changed to white on dark teal.</li>
+    <li><strong>Made the preview window keyboard friendly.</strong> The homework preview is now a labelled dialog
+      (<code>role="dialog"</code>, <code>aria-modal</code>). Focus moves to the Close button when it opens, and returns to the box you clicked when it closes. Escape still closes it.</li>
+    <li><strong>Added visible focus outlines</strong> on every button and link with <code>:focus-visible</code>, so keyboard users can see where they are.</li>
+    <li><strong>Added a <code>main</code> landmark id and page description</strong> so screen readers and search engines understand the page.</li>
+  </ol>
+</main>
+</body>
+</html>
