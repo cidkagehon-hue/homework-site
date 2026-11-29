@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokémon Finder · Week 6 Friday</title>
+<style>
+:root{--bg:#f6faf9;--card:#fff;--ink:#12302c;--mut:#54706b;--line:#cfe0dc;--ac:#0f766e;--on:#fff;--bad:#b42318}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1917;--card:#132522;--ink:#e3f2ef;--mut:#8fb0aa;--line:#254039;--ac:#2dd4bf;--on:#062b27;--bad:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;padding:32px 16px;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:480px;margin:0 auto}
+h1{margin:0 0 4px;font-size:1.6rem}
+.sub{margin:0 0 20px;color:var(--mut)}
+form{display:flex;gap:10px;flex-wrap:wrap}
+label{width:100%;font-weight:600}
+input{flex:1;min-width:160px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:8px}
+input:focus,button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+button{padding:10px 18px;font:inherit;font-weight:700;color:var(--on);background:var(--ac);border:0;border-radius:8px;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+#status{display:flex;align-items:center;gap:10px;min-height:28px;margin:14px 0;color:var(--mut)}
+#status.error{color:var(--bad)}
+.spinner{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--ac);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.poke{padding:22px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.poke img{width:200px;height:200px;object-fit:contain}
+.poke h2{margin:4px 0;font-size:1.5rem;text-transform:capitalize}
+.id{color:var(--mut);font-weight:600}
+.types{display:flex;justify-content:center;gap:8px;margin:10px 0}
+.type{padding:2px 12px;font-size:.9rem;font-weight:600;text-transform:capitalize;color:var(--on);background:var(--ac);border-radius:20px}
+.size{margin:0 0 14px;color:var(--mut)}
+.stat{display:grid;grid-template-columns:110px 1fr 36px;gap:10px;align-items:center;margin:6px 0;text-align:left;font-size:.92rem}
+.stat span:first-child{text-transform:capitalize;color:var(--mut)}
+.bar{height:9px;background:var(--line);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Pokémon finder</h1>
+  <p class="sub">Search the PokéAPI by name or Pokédex number.</p>
+
+  <form id="searchForm">
+    <label for="q">Pokémon name or number</label>
+    <input id="q" type="text" value="pikachu" required autocomplete="off">
+    <button id="goBtn" type="submit">Search</button>
+  </form>
+
+  <p id="status"></p>
+  <div id="out"></div>
+</main>
+
+<script>
+  const statusEl = document.getElementById('status');
+  const out = document.getElementById('out');
+  const btn = document.getElementById('goBtn');
+  const input = document.getElementById('q');
+
+  function setStatus(text, cls, spin) {
+    statusEl.className = cls || '';
+    statusEl.textContent = '';
+    if (spin) {
+      const s = document.createElement('span');
+      s.className = 'spinner';
+      statusEl.append(s);
+    }
+    statusEl.append(text);
+  }
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function render(p) {
+    out.textContent = '';
+    const card = el('section', 'poke');
+
+    const img = el('img');
+    img.src = p.sprites.other['official-artwork'].front_default || p.sprites.front_default;
+    img.alt = p.name;
+    img.width = 200; img.height = 200;
+
+    const types = el('div', 'types');
+    p.types.forEach((t) => types.append(el('span', 'type', t.type.name)));
+
+    card.append(
+      img,
+      el('h2', '', p.name),
+      el('span', 'id', '#' + p.id),
+      types,
+      el('p', 'size', (p.height / 10) + ' m · ' + (p.weight / 10) + ' kg')
+    );
+
+    p.stats.forEach((s) => {
+      const row = el('div', 'stat');
+      const bar = el('div', 'bar');
+      const fill = el('i');
+      fill.style.width = Math.min(100, s.base_stat / 1.6) + '%';
+      bar.append(fill);
+      row.append(el('span', '', s.stat.name.replace('-', ' ')), bar, el('span', '', s.base_stat));
+      card.append(row);
+    });
+    out.append(card);
+  }
+
+  async function findPokemon(query) {
+    btn.disabled = true;
+    out.textContent = '';
+    setStatus('Loading…', '', true);
+    try {
+      const res = await fetch('https://pokeapi.co/api/v2/pokemon/' + encodeURIComponent(query));
+      if (res.status === 404) throw new Error('NOT_FOUND');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      render(await res.json());
+      setStatus('');
+    } catch (err) {
+      const msg = err.message === 'NOT_FOUND'
+        ? 'No Pokémon found. Check the spelling, or try a number from 1 to 1025.'
+        : "We couldn't reach the PokéAPI. Check your connection and try again.";
+      setStatus(msg, 'error');
+      console.error(err);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  document.getElementById('searchForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = input.value.trim().toLowerCase();
+    if (q) findPokemon(q);
+  });
+
+  findPokemon('pikachu');
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSONPlaceholder Posts · Week 6 Friday</title>
+<style>
+:root{--bg:#f6faf9;--card:#fff;--ink:#12302c;--mut:#54706b;--line:#cfe0dc;--ac:#0f766e;--on:#fff;--bad:#b42318}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1917;--card:#132522;--ink:#e3f2ef;--mut:#8fb0aa;--line:#254039;--ac:#2dd4bf;--on:#062b27;--bad:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;padding:32px 16px;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:680px;margin:0 auto}
+h1{margin:0 0 4px;font-size:1.6rem}
+.sub{margin:0 0 20px;color:var(--mut)}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+select{padding:9px 10px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:8px;font:inherit}
+button{padding:10px 18px;font:inherit;font-weight:700;color:var(--on);background:var(--ac);border:0;border-radius:8px;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+#status{display:flex;align-items:center;gap:10px;min-height:28px;margin:0 0 12px;color:var(--mut)}
+#status.error{color:var(--bad)}
+.spinner{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--ac);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#posts{display:grid;gap:12px}
+article{padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+article h2{margin:0 0 6px;font-size:1.05rem;text-transform:capitalize}
+article p{margin:0;color:var(--mut)}
+.meta{display:block;margin-bottom:6px;font-size:.85rem;color:var(--ac);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>Blog posts</h1>
+  <p class="sub">Practice data from JSONPlaceholder, a fake API built for learning.</p>
+
+  <div class="bar">
+    <label for="limit">Posts to load</label>
+    <select id="limit">
+      <option>5</option>
+      <option selected>10</option>
+      <option>20</option>
+    </select>
+    <button id="loadBtn">Load posts</button>
+  </div>
+
+  <p id="status">Choose how many posts you want, then press Load posts.</p>
+  <div id="posts"></div>
+</main>
+
+<script>
+  const statusEl = document.getElementById('status');
+  const postsEl = document.getElementById('posts');
+  const loadBtn = document.getElementById('loadBtn');
+  const limitEl = document.getElementById('limit');
+
+  function setStatus(text, cls, spin) {
+    statusEl.className = cls || '';
+    statusEl.textContent = '';
+    if (spin) {
+      const s = document.createElement('span');
+      s.className = 'spinner';
+      statusEl.append(s);
+    }
+    statusEl.append(text);
+  }
+
+  async function loadPosts() {
+    loadBtn.disabled = true;
+    postsEl.textContent = '';
+    setStatus('Loading…', '', true);
+    try {
+      const res = await fetch('https://jsonplaceholder.typicode.com/posts?_limit=' + limitEl.value);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const posts = await res.json();
+
+      posts.forEach((p) => {
+        const card = document.createElement('article');
+        const meta = document.createElement('span');
+        const title = document.createElement('h2');
+        const body = document.createElement('p');
+        meta.className = 'meta';
+        meta.textContent = 'Post #' + p.id + ' · User ' + p.userId;
+        title.textContent = p.title;
+        body.textContent = p.body;
+        card.append(meta, title, body);
+        postsEl.append(card);
+      });
+      setStatus('Showing ' + posts.length + ' posts.');
+    } catch (err) {
+      setStatus("We couldn't load the posts. Check your connection and try again.", 'error');
+      console.error(err);
+    } finally {
+      loadBtn.disabled = false;
+    }
+  }
+
+  loadBtn.addEventListener('click', loadPosts);
+</script>
+</body>
+</html>

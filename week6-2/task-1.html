@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Random Joke Fetcher · Week 6 Friday</title>
+<style>
+:root{--bg:#f6faf9;--card:#fff;--ink:#12302c;--mut:#54706b;--line:#cfe0dc;--ac:#0f766e;--on:#fff;--ok:#15803d;--bad:#b42318}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1917;--card:#132522;--ink:#e3f2ef;--mut:#8fb0aa;--line:#254039;--ac:#2dd4bf;--on:#062b27;--ok:#4ade80;--bad:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;padding:32px 16px;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto}
+h1{margin:0 0 4px;font-size:1.7rem}
+.sub{margin:0 0 22px;color:var(--mut)}
+.card{min-height:150px;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+#setup{margin:0 0 10px;font-size:1.2rem;font-weight:700}
+#punchline{margin:0;font-size:1.1rem;color:var(--ac)}
+#status{display:flex;align-items:center;gap:10px;min-height:28px;margin:0;color:var(--mut)}
+#status.error{color:var(--bad)}
+.spinner{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--ac);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation-duration:2.4s}}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 30px}
+button{padding:11px 18px;font:inherit;font-weight:700;border-radius:8px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+button:disabled{opacity:.55;cursor:not-allowed}
+.primary{color:var(--on);background:var(--ac);border:0}
+.ghost{color:var(--ac);background:transparent;border:2px solid var(--ac)}
+h2{margin:0 0 10px;font-size:1.1rem}
+#favs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#favs li{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+#favs p{margin:0}
+#favs .q{font-weight:600}
+#favs .a{color:var(--mut);font-size:.95rem}
+.rm{flex-shrink:0;padding:4px 10px;font-size:.85rem;color:var(--bad);background:transparent;border:1px solid var(--bad)}
+.empty{color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Random Joke Fetcher</h1>
+  <p class="sub">Loads a joke from the Official Joke API. The page never reloads.</p>
+
+  <section class="card" aria-live="polite">
+    <p id="status">Press the button to load a joke.</p>
+    <p id="setup"></p>
+    <p id="punchline"></p>
+  </section>
+
+  <div class="actions">
+    <button class="primary" id="loadBtn" onclick="loadJoke()">Load a Joke</button>
+    <button class="ghost" id="saveBtn" disabled>Save Favourite</button>
+  </div>
+
+  <h2>Favourites</h2>
+  <ul id="favs"></ul>
+</main>
+
+<script>
+  const API = 'https://official-joke-api.appspot.com/random_joke';
+  const KEY = 'week6-favourite-jokes';
+
+  const statusEl = document.getElementById('status');
+  const setupEl = document.getElementById('setup');
+  const punchEl = document.getElementById('punchline');
+  const loadBtn = document.getElementById('loadBtn');
+  const saveBtn = document.getElementById('saveBtn');
+  const favsEl = document.getElementById('favs');
+
+  let current = null; // the joke currently on screen
+
+  /* ---------- Fetch ---------- */
+  async function loadJoke() {
+    showLoading();
+    try {
+      let data;
+      try {
+        const res = await fetch(API);
+        if (!res.ok) throw new Error('HTTP ' + res.status); // fetch does not reject on 404/500
+        data = await res.json();
+      } catch (firstErr) {
+        // Backup API, used only if the Official Joke API is down
+        const res = await fetch('https://v2.jokeapi.dev/joke/Programming,Pun?type=twopart&safe-mode');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const j = await res.json();
+        data = { id: 'b' + j.id, setup: j.setup, punchline: j.delivery };
+      }
+
+      current = { id: data.id, setup: data.setup, punchline: data.punchline };
+      setupEl.textContent = data.setup;        // textContent: safe for outside data
+      punchEl.textContent = data.punchline;
+      statusEl.textContent = '';
+      statusEl.className = '';
+      saveBtn.disabled = false;
+    } catch (err) {
+      current = null;
+      setupEl.textContent = '';
+      punchEl.textContent = '';
+      statusEl.className = 'error';
+      statusEl.textContent = "Sorry, we couldn't load a joke right now. Check your connection and try again.";
+      console.error(err);
+    } finally {
+      loadBtn.disabled = false;                // always runs, success or failure
+      loadBtn.textContent = 'Load Another Joke';
+    }
+  }
+
+  function showLoading() {
+    loadBtn.disabled = true;
+    saveBtn.disabled = true;
+    setupEl.textContent = '';
+    punchEl.textContent = '';
+    statusEl.className = '';
+    statusEl.innerHTML = '<span class="spinner" aria-hidden="true"></span>Loading…';
+  }
+
+  /* ---------- Favourites (localStorage) ---------- */
+  function getFavs() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || []; }
+    catch (e) { return []; }
+  }
+  function setFavs(list) {
+    try { localStorage.setItem(KEY, JSON.stringify(list)); }
+    catch (e) { console.error('Could not save favourites', e); }
+  }
+
+  function renderFavs() {
+    const favs = getFavs();
+    favsEl.textContent = '';
+    if (favs.length === 0) {
+      const li = document.createElement('li');
+      li.className = 'empty';
+      li.textContent = 'No favourites yet. Save a joke you like.';
+      favsEl.appendChild(li);
+      return;
+    }
+    favs.forEach((joke) => {
+      const li = document.createElement('li');
+      const text = document.createElement('div');
+      const q = document.createElement('p');
+      const a = document.createElement('p');
+      q.className = 'q'; q.textContent = joke.setup;
+      a.className = 'a'; a.textContent = joke.punchline;
+      text.append(q, a);
+
+      const rm = document.createElement('button');
+      rm.className = 'rm';
+      rm.textContent = 'Remove';
+      rm.dataset.id = joke.id;
+      li.append(text, rm);
+      favsEl.appendChild(li);
+    });
+  }
+
+  saveBtn.addEventListener('click', () => {
+    if (!current) return;
+    const favs = getFavs();
+    if (!favs.some((j) => j.id === current.id)) {
+      favs.push(current);
+      setFavs(favs);
+      renderFavs();
+    }
+    saveBtn.textContent = 'Saved ✓';
+    saveBtn.disabled = true;
+    setTimeout(() => { saveBtn.textContent = 'Save Favourite'; }, 1500);
+  });
+
+  // Event delegation: one listener handles every Remove button
+  favsEl.addEventListener('click', (e) => {
+    if (!e.target.classList.contains('rm')) return;
+    const id = e.target.dataset.id;
+    setFavs(getFavs().filter((j) => String(j.id) !== id));
+    renderFavs();
+  });
+
+  renderFavs();
+</script>
+</body>
+</html>
