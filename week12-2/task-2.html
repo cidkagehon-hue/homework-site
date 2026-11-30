@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Guide Exercises · Week 12 Friday (useEffect)</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+.items{list-style:none;margin:10px 0 0;padding:0}
+.items li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;margin-bottom:6px;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.x{padding:2px 9px;color:var(--bad);background:transparent;border:1px solid var(--bad)}
+.big{font-size:2.6rem;font-weight:800;margin:6px 0;font-variant-numeric:tabular-nums}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.user{display:flex;gap:12px;align-items:center}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+</head>
+<body>
+<main id="root"><p class="muted">Loading React…</p></main>
+<script type="text/babel">
+
+const { useState, useEffect } = React;
+
+// E1: sync document.title, restore it on unmount (cleanup)
+function TitleSync() {
+  const [text, setText] = useState('');
+  useEffect(() => {
+    document.title = text ? text + ' · WebPro' : 'WebPro';
+  }, [text]);
+  useEffect(() => () => { document.title = 'WebPro'; }, []);
+  return (
+    <div className="row">
+      <label htmlFor="tt">Page title</label>
+      <input id="tt" value={text} onChange={(e) => setText(e.target.value)} placeholder="Type and watch the tab" />
+    </div>
+  );
+}
+function Ex1() {
+  const [shown, setShown] = useState(true);
+  return (
+    <section className="card">
+      <h2 style={{ marginTop: 0 }}>Exercise 1 · Page title sync</h2>
+      {shown ? <TitleSync /> : <p className="muted">Component unmounted: the tab title went back to "WebPro".</p>}
+      <button className="ghost" style={{ marginTop: 10 }} onClick={() => setShown((s) => !s)}>{shown ? 'Unmount it' : 'Mount it again'}</button>
+    </section>
+  );
+}
+
+// E2: fetch a user with loading and error states
+function Ex2() {
+  const [id, setId] = useState(1);
+  const [user, setUser] = useState(null);
+  const [status, setStatus] = useState('loading');
+  useEffect(() => {
+    const ctrl = new AbortController();
+    setStatus('loading');
+    fetch('https://jsonplaceholder.typicode.com/users/' + id, { signal: ctrl.signal })
+      .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then((u) => { setUser(u); setStatus('ready'); })
+      .catch((e) => { if (e.name !== 'AbortError') setStatus('error'); });
+    return () => ctrl.abort();
+  }, [id]);
+  return (
+    <section className="card">
+      <h2 style={{ marginTop: 0 }}>Exercise 2 · Fetch a user</h2>
+      <div className="row">
+        <label htmlFor="uid">User id</label>
+        <select id="uid" value={id} onChange={(e) => setId(Number(e.target.value))}>
+          {[1, 2, 3, 4, 5, 99].map((n) => <option key={n} value={n}>{n}{n === 99 ? ' (does not exist)' : ''}</option>)}
+        </select>
+      </div>
+      <div className="status" role="status">{status === 'loading' && <><span className="spinner"></span>Loading…</>}</div>
+      {status === 'error' && <p className="err">Couldn't load that user.</p>}
+      {status === 'ready' && user && <p className="user"><strong>{user.name}</strong> <span className="muted">{user.email}</span></p>}
+    </section>
+  );
+}
+
+// E3: stopwatch, interval cleared in cleanup
+function Ex3() {
+  const [running, setRunning] = useState(false);
+  const [ms, setMs] = useState(0);
+  useEffect(() => {
+    if (!running) return;
+    const start = Date.now() - ms;
+    const timer = setInterval(() => setMs(Date.now() - start), 50);
+    return () => clearInterval(timer);   // no leak when stopped or unmounted
+  }, [running]);
+  const s = (ms / 1000).toFixed(1);
+  return (
+    <section className="card">
+      <h2 style={{ marginTop: 0 }}>Exercise 3 · Stopwatch with cleanup</h2>
+      <p className="big" aria-live="off">{s} s</p>
+      <div className="row">
+        <button onClick={() => setRunning(true)} disabled={running}>Start</button>
+        <button onClick={() => setRunning(false)} disabled={!running}>Stop</button>
+        <button className="ghost" onClick={() => { setRunning(false); setMs(0); }}>Reset</button>
+      </div>
+    </section>
+  );
+}
+
+function App() {
+  return (<><h1>Study guide exercises</h1><p className="sub">Week 12 Friday: side effects, fetching and cleanup with useEffect.</p><Ex1 /><Ex2 /><Ex3 /></>);
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
