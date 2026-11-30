@@ -3,32 +3,46 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>CSS Advanced Portfolio</title>
+<title>CSS Advanced Portfolio · Ankhaa</title>
+<meta name="description" content="Ankhaa's Week 3 CSS Advanced portfolio page: fixed navigation, keyframe animation, sticky heading and a responsive skills grid.">
 <style>
   :root {
     --primary: #0f766e; --accent: #14b8a6;
     --bg: #f0fdfa;      --text: #1e293b;
+    --muted: #475569;   --hero-end: #ccfbf1;
     --radius: 12px;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #051a0a; --text: #d4edda; }
+    :root { --bg: #051a0a; --text: #d4edda; --muted: #9cc2a8; --hero-end: #0b3b2e; --primary: #2dd4bf; }
   }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
 
   body { background: var(--bg); color: var(--text);
          font-family: 'Segoe UI', sans-serif; }
 
+  /* Skip link: hidden until it gets keyboard focus */
+  .skip-link {
+    position: absolute; left: -9999px; top: 8px; z-index: 200;
+    padding: 10px 16px; border-radius: 8px;
+    background: var(--accent); color: #062b27; font-weight: 700;
+  }
+  .skip-link:focus { left: 8px; }
+
+  /* Visible keyboard focus everywhere */
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
   /* Fixed nav */
-  nav {
+  header nav {
     position: fixed; top: 0; left: 0; right: 0; z-index: 100;
     background: #1e293b;
     display: flex; justify-content: space-between; align-items: center;
     padding: 14px 32px;
   }
-  nav span { color: var(--accent); font-weight: 700; font-size: 1.2rem; }
-  nav a { color: #94a3b8; text-decoration: none; margin-left: 20px;
-          transition: color 0.2s; }
-  nav a:hover { color: var(--accent); }
+  .brand { color: var(--accent); font-weight: 700; font-size: 1.2rem; text-decoration: none; }
+  nav ul { display: flex; gap: 20px; list-style: none; }
+  nav ul a { color: #cbd5e1; text-decoration: none; transition: color 0.2s; }
+  nav ul a:hover { color: var(--accent); }
 
   /* Hero with @keyframes */
   @keyframes fadeSlideIn {
@@ -38,7 +52,7 @@
   .hero {
     padding: 140px 40px 80px;
     text-align: center;
-    background: linear-gradient(135deg, var(--bg) 0%, #ccfbf1 100%);
+    background: linear-gradient(135deg, var(--bg) 0%, var(--hero-end) 100%);
   }
   .hero h1 {
     font-size: 2.5rem; color: var(--primary);
@@ -46,12 +60,16 @@
     margin-bottom: 12px;
   }
   .hero p {
-    font-size: 1.1rem; color: #64748b;
+    font-size: 1.1rem; color: var(--muted);
     animation: fadeSlideIn 0.8s ease-out 0.2s both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero h1, .hero p { animation: none; }
+    html { scroll-behavior: auto; }
   }
 
   /* Skills section */
-  .skills-section { padding: 0 24px 60px; }
+  .skills-section { padding: 0 24px 60px; scroll-margin-top: 56px; }
 
   /* Sticky heading */
   .sticky-h2 {
@@ -64,7 +82,7 @@
   }
 
   /* Responsive grid */
-  .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 16px; list-style: none; }
   @media (min-width: 640px) {
     .grid { grid-template-columns: repeat(3, 1fr); }
   }
@@ -90,24 +108,34 @@
 </style>
 </head>
 <body>
-  <nav>
-    <span>Kim Jisoo</span>
-    <div><a href="#">Home</a><a href="#">Skills</a></div>
-  </nav>
-  <section class="hero">
-    <h1>Hello, My name is Ankhaa</h1>
-    <p> Cyber security · Gachon University · Week 3 CSS Advanced</p>
-  </section>
-  <section class="skills-section">
-    <h2 class="sticky-h2">My Skills</h2>
-    <div class="grid">
-      <div class="card" data-icon="🌐">HTML5</div>
-      <div class="card" data-icon="🎨">CSS3 Advanced</div>
-      <div class="card" data-icon="⚡">JavaScript</div>
-      <div class="card" data-icon="📐">Flexbox</div>
-      <div class="card" data-icon="🗂">CSS Grid</div>
-      <div class="card" data-icon="📱">Responsive Design</div>
-    </div>
-  </section>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header>
+    <nav aria-label="Main">
+      <a class="brand" href="#top">Ankhaa</a>
+      <ul>
+        <li><a href="#top">Home</a></li>
+        <li><a href="#skills">Skills</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <h1>Hello, My name is Ankhaa</h1>
+      <p>Cyber security · Gachon University · Week 3 CSS Advanced</p>
+    </section>
+
+    <section class="skills-section" id="skills" aria-labelledby="skills-title">
+      <h2 class="sticky-h2" id="skills-title">My Skills</h2>
+      <ul class="grid">
+        <li class="card" data-icon="🌐">HTML5</li>
+        <li class="card" data-icon="🎨">CSS3 Advanced</li>
+        <li class="card" data-icon="⚡">JavaScript</li>
+        <li class="card" data-icon="📐">Flexbox</li>
+        <li class="card" data-icon="🗂">CSS Grid</li>
+        <li class="card" data-icon="📱">Responsive Design</li>
+      </ul>
+    </section>
+  </main>
 </body>
 </html>
