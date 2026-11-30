@@ -226,3 +226,96 @@ main:focus { outline: none; }
 
 .header-links { margin-top: 10px; }
 .header-links a { color: #ffffff; font-weight: 700; }
+
+/* =========================================================
+   10. Christmas theme
+   Palette: evergreen, cranberry, gold, snow cream
+   Fonts:   Mountains of Christmas (headings), Nunito (text)
+   ========================================================= */
+:root {
+  --primary: #1f6f43;   /* evergreen */
+  --link:    #b3001b;   /* cranberry */
+  --accent:  #c8102e;   /* holly red */
+  --gold:    #d4a017;
+  --bg:      #fffaf0;   /* snow cream */
+  --card:    #ffffff;
+  --text:    #1b2a22;
+  --muted:   #55635a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: #4ade80;
+    --link:    #f2c14e;
+    --accent:  #ff6b6b;
+    --bg:      #0b1f17;   /* winter night */
+    --card:    #12291f;
+    --text:    #f8f1e3;
+    --muted:   #b9c8bd;
+  }
+}
+body { font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif; }
+h1, h2, .week-name { font-family: 'Mountains of Christmas', 'Nunito', cursive; letter-spacing: .02em; }
+
+/* Header: night-green to cranberry with falling snow and a string of lights */
+header {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, #0b3d2e 0%, #14532d 55%, #8b0f1f 100%);
+  padding-bottom: 56px;
+}
+header h1 { font-size: 3rem; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+header h1::before { content: "🎄 "; }
+header h1::after  { content: " 🎄"; }
+header p { color: #fde7b0; }
+.header-links a { color: #ffffff; }
+header::before {           /* snow */
+  content: ""; position: absolute; inset: -100px 0 0; pointer-events: none;
+  background-image:
+    radial-gradient(3px 3px at 20px 30px, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 80px 120px, #fff 50%, transparent 51%),
+    radial-gradient(3px 3px at 150px 60px, rgba(255,255,255,.9) 50%, transparent 51%),
+    radial-gradient(2px 2px at 220px 160px, #fff 50%, transparent 51%),
+    radial-gradient(4px 4px at 300px 90px, rgba(255,255,255,.8) 50%, transparent 51%);
+  background-size: 320px 200px;
+  animation: snowfall 12s linear infinite;
+  opacity: .8;
+}
+header::after {            /* string of lights */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 14px; height: 14px; pointer-events: none;
+  background:
+    radial-gradient(circle at 10px 7px, #ff4d4d 4px, transparent 5px) 0 0 / 80px 14px,
+    radial-gradient(circle at 30px 7px, #ffd24d 4px, transparent 5px) 0 0 / 80px 14px,
+    radial-gradient(circle at 50px 7px, #4dff88 4px, transparent 5px) 0 0 / 80px 14px,
+    radial-gradient(circle at 70px 7px, #6db6ff 4px, transparent 5px) 0 0 / 80px 14px;
+  animation: twinkle 1.6s ease-in-out infinite alternate;
+}
+@keyframes snowfall { from { background-position: 0 0; } to { background-position: 40px 200px; } }
+@keyframes twinkle  { from { opacity: .55; } to { opacity: 1; } }
+
+/* Headings and cards */
+h2 { color: var(--accent); border-bottom: 3px dashed var(--gold); }
+.week-card, .box { border-color: var(--primary); }
+.week-card { position: relative; }
+.week-card::after {        /* little ornament */
+  content: ""; position: absolute; top: 12px; right: 14px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff 0 15%, var(--accent) 16%);
+  box-shadow: 0 0 0 2px var(--gold);
+}
+.week-card:hover { box-shadow: 0 10px 26px rgba(200, 16, 46, .22); }
+.week-card.empty { border-color: var(--muted); }
+.week-card.empty::after { display: none; }
+.box:hover { background: var(--accent); border-color: var(--accent); }
+.back-btn { color: var(--accent); border-color: var(--accent); }
+.back-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+#preview-frame { border-color: var(--gold); }
+#open-link { color: #fde7b0; }
+#close-btn { background: #c8102e; }
+footer { border-top: 3px dashed var(--gold); }
+footer p::before { content: "❄ "; }
+footer p::after  { content: " ❄"; }
+a:focus-visible, button:focus-visible { outline-color: var(--gold); }
+
+@media (prefers-reduced-motion: reduce) {
+  header::before, header::after { animation: none; }
+}

@@ -13,7 +13,10 @@ cat <<'EOF'
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ankhaa's Homework Hub</title>
   <meta name="description" content="Ankhaa's weekly Web Programming (K0126002) homework at Gachon University: HTML, CSS, JavaScript, APIs and React.">
-  <meta name="theme-color" content="#0f766e">
+  <meta name="theme-color" content="#14532d">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
