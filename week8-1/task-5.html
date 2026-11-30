@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E3 Valid and Invalid Styles · Week 8 Monday</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+form.card{max-width:460px}
+.field{margin-bottom:14px}
+.field label{display:block;margin-bottom:5px;font-weight:600}
+.field input{width:100%}
+.check{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+.check input{width:18px;height:18px;accent-color:var(--ac)}
+.hint{margin:4px 0 0;font-size:.85rem;color:var(--mut)}
+/* Green when valid, red when invalid, but only after the user has typed */
+input:not(:placeholder-shown):valid{border-color:#15803d;background:#f0fdf4}
+input:not(:placeholder-shown):invalid{border-color:#dc2626;background:#fef2f2}
+input:not(:placeholder-shown):invalid + .hint{color:#dc2626}
+input:focus{outline:3px solid #0f766e;outline-offset:2px}
+@media(prefers-color-scheme:dark){input:not(:placeholder-shown):valid{background:#052e16}input:not(:placeholder-shown):invalid{background:#3f1010}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Valid and invalid styles</h1>
+  <p class="sub">Study guide E3: fields turn green when valid and red when invalid, but stay neutral while empty.</p>
+  <form class="card" novalidate>
+    <div class="field">
+      <label for="n">Full name</label>
+      <input id="n" type="text" placeholder="Kim Jisoo" required minlength="2">
+      <p class="hint">At least 2 characters.</p>
+    </div>
+    <div class="field">
+      <label for="e">Email</label>
+      <input id="e" type="email" placeholder="you@gachon.ac.kr" required>
+      <p class="hint">Must contain @ and a domain.</p>
+    </div>
+    <div class="field">
+      <label for="p">Phone</label>
+      <input id="p" type="text" placeholder="010-1234-5678" pattern="\d{3}-\d{4}-\d{4}">
+      <p class="hint">Format 010-1234-5678.</p>
+    </div>
+  </form>
+  <section class="card">
+    <h2 style="margin-top:0">The CSS</h2>
+    <p><code>input:not(:placeholder-shown):valid</code> → green border<br>
+       <code>input:not(:placeholder-shown):invalid</code> → red border and red hint<br>
+       <code>:not(:placeholder-shown)</code> means the user has typed something, so an empty form isn't red.</p>
+  </section>
+</main>
+
+</body>
+</html>

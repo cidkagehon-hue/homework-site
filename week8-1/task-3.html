@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E1 Login Form · Week 8 Monday</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+form.card{max-width:460px}
+.field{margin-bottom:14px}
+.field label{display:block;margin-bottom:5px;font-weight:600}
+.field input{width:100%}
+.check{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+.check input{width:18px;height:18px;accent-color:var(--ac)}
+.hint{margin:4px 0 0;font-size:.85rem;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Login form</h1>
+  <p class="sub">Study guide E1: a complete, labelled login form.</p>
+  <form class="card" action="/login" method="post" id="loginForm">
+    <div class="field">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" placeholder="you@gachon.ac.kr" required autocomplete="email">
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required minlength="8" autocomplete="current-password">
+      <p class="hint">At least 8 characters.</p>
+    </div>
+    <div class="check">
+      <input type="checkbox" id="remember" name="remember">
+      <label for="remember">Remember me</label>
+    </div>
+    <button type="submit">Log in</button>
+    <p class="hint"><a href="#">Forgot your password?</a></p>
+  </form>
+  <p class="card" id="done" role="status" hidden></p>
+</main>
+<script>
+  // No server on GitHub Pages: stop the real POST and show what would be sent
+  document.getElementById('loginForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const done = document.getElementById('done');
+    done.textContent = 'Logged in as ' + e.target.email.value + (e.target.remember.checked ? ' (remembered on this device).' : '.');
+    done.hidden = false;
+  });</script>
+</body>
+</html>

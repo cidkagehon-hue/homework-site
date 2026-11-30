@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E2 Validation Attributes · Week 8 Monday</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+form.card{max-width:460px}
+.field{margin-bottom:14px}
+.field label{display:block;margin-bottom:5px;font-weight:600}
+.field input{width:100%}
+.check{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+.check input{width:18px;height:18px;accent-color:var(--ac)}
+.hint{margin:4px 0 0;font-size:.85rem;color:var(--mut)}
+pre{margin:8px 0 0;padding:12px 14px;overflow-x:auto;background:#0b1f1c;color:#d7f5ef;border-radius:8px;font:13px/1.6 ui-monospace,monospace}
+</style>
+</head>
+<body>
+<main>
+  <h1>Adding validation attributes</h1>
+  <p class="sub">Study guide E2: the given registration form, with HTML5 validation added. Try submitting it empty.</p>
+  <form class="card" action="/register" method="post">
+    <div class="field">
+      <label for="sid">Student ID</label>
+      <input id="sid" name="sid" type="text" required pattern="\d{9}" title="Exactly 9 digits" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label for="mail">Email</label>
+      <input id="mail" name="mail" type="email" required>
+    </div>
+    <div class="field">
+      <label for="pw">Password</label>
+      <input id="pw" name="pw" type="password" required minlength="8" maxlength="32">
+    </div>
+    <div class="field">
+      <label for="age">Age</label>
+      <input id="age" name="age" type="number" min="16" max="99">
+    </div>
+    <button type="submit">Register</button>
+  </form>
+  <section class="card">
+    <h2 style="margin-top:0">What I added</h2>
+    <pre><code>Student ID → required, pattern="\d{9}", title="Exactly 9 digits"
+Email      → type="email", required
+Password   → required, minlength="8", maxlength="32"
+Age        → type="number", min="16", max="99"</code></pre>
+  </section>
+</main>
+<script>
+  document.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); e.target.reset(); document.querySelector('h2').textContent = 'Submitted! Every rule passed.'; });</script>
+</body>
+</html>
