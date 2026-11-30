@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Step Registration · Week 13 Monday (Code Challenge)</title>
+<meta name="description" content="Ankhaa's Week 13 code challenge: a 3-step React registration wizard with per-step validation, progress and a review summary.">
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+main{max-width:520px}
+.progress{display:flex;gap:6px;margin:0 0 6px}
+.progress span{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.progress span.on{background:var(--ac)}
+.step-label{margin:0 0 14px;font-weight:700;color:var(--mut)}
+.field{margin-bottom:14px}
+.field>label,.field legend{display:block;margin-bottom:5px;font-weight:600}
+.field input[type=text],.field input[type=email],.field input[type=password]{width:100%}
+fieldset.field{border:0;padding:0;margin:0 0 14px}
+.opts{display:flex;gap:16px;flex-wrap:wrap}
+.opts label{display:flex;gap:6px;align-items:center;font-weight:400}
+[aria-invalid="true"]{border-color:var(--bad)!important}
+.msg{margin:4px 0 0;font-size:.85rem;color:var(--bad)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 14px}
+dt{font-weight:700;color:var(--mut)}
+dd{margin:0}
+.done{border-left:4px solid var(--ok)}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+</head>
+<body>
+<main id="root"><h1>Multi-step registration</h1><p class="muted">Loading React…</p></main>
+<script type="text/babel">
+const { useState } = React;
+
+const START = { name: '', email: '', username: '', password: '', confirm: '', role: 'Student', newsletter: false };
+const STEPS = ['Personal info', 'Account setup', 'Preferences'];
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Errors for one step only, so "Next" can check just the current step
+function validateStep(step, v) {
+  const e = {};
+  if (step === 0) {
+    if (v.name.trim().length < 2) e.name = 'Name is required (at least 2 characters).';
+    if (!EMAIL_RE.test(v.email)) e.email = 'Enter a valid email address.';
+  }
+  if (step === 1) {
+    if (v.username.length < 3) e.username = 'Username needs at least 3 characters.';
+    else if (/\s/.test(v.username)) e.username = 'Username cannot contain spaces.';
+    if (v.password.length < 8) e.password = 'Password needs at least 8 characters.';
+    if (!v.confirm) e.confirm = 'Type the password again.';
+    else if (v.confirm !== v.password) e.confirm = 'Passwords do not match.';
+  }
+  if (step === 2 && !['Student', 'TA', 'Instructor'].includes(v.role)) e.role = 'Choose a role.';
+  return e;
+}
+
+function Field({ id, label, type = 'text', form, onChange, onBlur, error, ...rest }) {
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <input id={id} name={id} type={type} value={form[id]} onChange={onChange} onBlur={onBlur}
+        aria-invalid={!!error} aria-describedby={error ? id + '-err' : undefined} {...rest} />
+      {error && <p className="msg" id={id + '-err'}>{error}</p>}
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+  const [form, setForm] = useState(START);   // one object for all three steps, so going back keeps the data
+  const [touched, setTouched] = useState({});
+  const [submitted, setSubmitted] = useState(null);
+
+  const errors = validateStep(step, form);
+  const stepValid = Object.keys(errors).length === 0;
+  const show = (k) => (touched[k] ? errors[k] : undefined);
+
+  // one handler for every field
+  function handleChange(e) {
+    const { name, value, type, checked } = e.target;
+    setForm((f) => ({ ...f, [name]: type === 'checkbox' ? checked : value }));
+  }
+  const handleBlur = (e) => setTouched((t) => ({ ...t, [e.target.name]: true }));
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (step < 2) { if (stepValid) setStep(step + 1); return; }
+    if (!stepValid) return;
+    const fullFormObject = { name: form.name.trim(), email: form.email, username: form.username, password: form.password, role: form.role, newsletter: form.newsletter };
+    console.log(fullFormObject);
+    setSubmitted(fullFormObject);
+  }
+
+  if (submitted) {
+    return (
+      <>
+        <h1>Multi-step registration</h1>
+        <section className="card done" role="status">
+          <h2 style={{ marginTop: 0 }}>Welcome, {submitted.name}!</h2>
+          <p>Your account <b>{submitted.username}</b> was created as a {submitted.role}. The full form object was logged to the console (open DevTools → Console).</p>
+          <button type="button" onClick={() => { setForm(START); setTouched({}); setStep(0); setSubmitted(null); }}>Register someone else</button>
+        </section>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <h1>Multi-step registration</h1>
+      <p className="sub">Week 13 Monday code challenge · "Next" stays disabled until the step is valid.</p>
+      <form className="card" onSubmit={handleSubmit} noValidate>
+        <div className="progress" aria-hidden="true">{STEPS.map((s, i) => <span key={s} className={i <= step ? 'on' : ''} />)}</div>
+        <p className="step-label" aria-live="polite">Step {step + 1} of 3 · {STEPS[step]}</p>
+
+        {step === 0 && <>
+          <Field id="name" label="Name" form={form} onChange={handleChange} onBlur={handleBlur} error={show('name')} autoComplete="name" />
+          <Field id="email" label="Email" type="email" form={form} onChange={handleChange} onBlur={handleBlur} error={show('email')} autoComplete="email" />
+        </>}
+
+        {step === 1 && <>
+          <Field id="username" label="Username" form={form} onChange={handleChange} onBlur={handleBlur} error={show('username')} autoComplete="username" />
+          <Field id="password" label="Password" type="password" form={form} onChange={handleChange} onBlur={handleBlur} error={show('password')} autoComplete="new-password" />
+          <Field id="confirm" label="Confirm password" type="password" form={form} onChange={handleChange} onBlur={handleBlur} error={show('confirm')} autoComplete="new-password" />
+        </>}
+
+        {step === 2 && <>
+          <fieldset className="field">
+            <legend>Role</legend>
+            <div className="opts">
+              {['Student', 'TA', 'Instructor'].map((r) => (
+                <label key={r}><input type="radio" name="role" value={r} checked={form.role === r} onChange={handleChange} /> {r}</label>
+              ))}
+            </div>
+          </fieldset>
+          <div className="field">
+            <label style={{ fontWeight: 400, display: 'flex', gap: 8, alignItems: 'center' }}>
+              <input type="checkbox" name="newsletter" checked={form.newsletter} onChange={handleChange} /> Subscribe to the newsletter
+            </label>
+          </div>
+          <h2>Review</h2>
+          <dl>
+            <dt>Name</dt><dd>{form.name}</dd>
+            <dt>Email</dt><dd>{form.email}</dd>
+            <dt>Username</dt><dd>{form.username}</dd>
+            <dt>Password</dt><dd>{'•'.repeat(form.password.length)}</dd>
+            <dt>Role</dt><dd>{form.role}</dd>
+            <dt>Newsletter</dt><dd>{form.newsletter ? 'Yes' : 'No'}</dd>
+          </dl>
+        </>}
+
+        <div className="nav">
+          <button type="button" className="ghost" onClick={() => setStep(step - 1)} disabled={step === 0}>Previous</button>
+          <button type="submit" disabled={!stepValid}>{step < 2 ? 'Next' : 'Create account'}</button>
+        </div>
+      </form>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
