@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Guide Exercises · Week 11 Friday (React)</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+.profile{display:flex;gap:14px;align-items:center;max-width:380px;padding:16px 18px;margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.avatar{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:var(--ac);color:var(--on);font-weight:800}
+.profile h3{margin:0}
+.profile p{margin:0;color:var(--mut)}
+.verified{color:var(--ac);font-size:.9rem;font-weight:700}
+.notes{list-style:none;margin:0;padding:0;max-width:460px}
+.notes li{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;margin-bottom:6px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.notes li.unread{border-left:4px solid var(--ac);font-weight:600}
+.panel{max-width:460px;margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.panel h3{margin:0;padding:10px 16px;color:var(--on);background:var(--ac);font-size:1rem}
+.panel .body{padding:14px 16px}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+</head>
+<body>
+<main id="root"><p class="muted">Loading React…</p></main>
+<script type="text/babel">
+// Exercise 1: ProfileCard with props, a default value and conditional rendering
+function ProfileCard({ name, role, followers = 0, isVerified = false }) {
+  return (
+    <div className="profile">
+      <div className="avatar" aria-hidden="true">{name[0]}</div>
+      <div>
+        <h3>{name} {isVerified && <span className="verified">✓ Verified</span>}</h3>
+        <p>{role}</p>
+        <p>{followers.toLocaleString()} followers</p>
+      </div>
+    </div>
+  );
+}
+
+// Exercise 2: render a list of notifications with .map() and stable keys
+const notifications = [
+  { id: 'n1', text: 'Week 12 lecture notes were posted', time: '2h ago', unread: true },
+  { id: 'n2', text: 'Your Week 11 task was graded', time: '1d ago', unread: true },
+  { id: 'n3', text: 'New comment on the Q&A board', time: '3d ago', unread: false },
+];
+
+function NotificationList({ items }) {
+  const unread = items.filter((n) => n.unread).length;
+  return (
+    <>
+      <p className="muted">{unread > 0 ? unread + ' unread' : 'All caught up'}</p>
+      <ul className="notes">
+        {items.map((n) => (
+          <li key={n.id} className={n.unread ? 'unread' : undefined}>
+            <span>{n.text}</span><span className="muted">{n.time}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+// Exercise 3: layout with props.children
+function Panel({ title, children }) {
+  return (
+    <section className="panel">
+      <h3>{title}</h3>
+      <div className="body">{children}</div>
+    </section>
+  );
+}
+
+function App() {
+  return (
+    <>
+      <h1>Study guide exercises</h1>
+      <p className="sub">Week 11 Friday: components, props, lists and children.</p>
+
+      <h2>Exercise 1 · ProfileCard</h2>
+      <ProfileCard name="Ankhaa" role="Web Programming student" followers={128} isVerified={true} />
+      <ProfileCard name="Guest User" role="Visitor" />
+
+      <h2>Exercise 2 · Notification list</h2>
+      <NotificationList items={notifications} />
+
+      <h2>Exercise 3 · props.children</h2>
+      <Panel title="About me">
+        <p>I study computer science at Gachon University.</p>
+      </Panel>
+      <Panel title="This week">
+        <ul><li>React components</li><li>Props and children</li></ul>
+        <button>Edit profile</button>
+      </Panel>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
