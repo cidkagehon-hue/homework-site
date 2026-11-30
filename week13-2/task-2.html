@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Guide Exercises · Week 13 Friday (React Router)</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+nav a{padding:6px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none}
+nav a.active{color:var(--on);background:var(--ac);border-color:var(--ac)}
+pre{margin:8px 0;padding:12px 14px;overflow-x:auto;background:#0b1f1c;color:#d7f5ef;border-radius:8px;font:13px/1.6 ui-monospace,monospace}
+.demo{padding:12px 14px;border:1px dashed var(--ac);border-radius:10px}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@remix-run/router@1.19.2/dist/router.umd.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-router@6.26.2/dist/umd/react-router.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-router-dom@6.26.2/dist/umd/react-router-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+</head>
+<body>
+<main id="root"><p class="muted">Loading React…</p></main>
+<script type="text/babel">
+
+const { HashRouter, Routes, Route, Link, NavLink, Outlet, useParams, useNavigate, useLocation } = ReactRouterDOM;
+const { useState } = React;
+
+// ---- Exercise 1: Link vs <a> ----
+function Ex1() {
+  const [count, setCount] = useState(0);
+  return (
+    <section className="card">
+      <h2 style={{ marginTop: 0 }}>Exercise 1 · Link vs &lt;a href&gt;</h2>
+      <p><strong>Answer:</strong> <code>&lt;Link to="/profile"&gt;</code> changes the URL and re-renders only the matching component, with no request to the server.
+        <code>&lt;a href="/profile"&gt;</code> makes the browser load the whole page again, so all React state is lost.</p>
+      <div className="demo">
+        <p>Try it: this counter is React state. <button onClick={() => setCount(count + 1)}>Count: {count}</button></p>
+        <p><Link to="/ex1/next">Go with &lt;Link&gt;</Link> (count stays) · <a href={location.pathname + '#/ex1/next'} onClick={(e) => { e.preventDefault(); location.reload(); }}>Go with a full reload</a> (count resets)</p>
+      </div>
+    </section>
+  );
+}
+
+// ---- Exercise 2: two URL params ----
+function Review() {
+  const { productId, reviewId } = useParams();
+  return <p className="demo">Product <strong>#{productId}</strong>, review <strong>#{reviewId}</strong></p>;
+}
+function Ex2() {
+  return (
+    <section className="card">
+      <h2 style={{ marginTop: 0 }}>Exercise 2 · Reading two params</h2>
+      <pre><code>{`// Route: /products/:productId/reviews/:reviewId
+const { productId, reviewId } = useParams();`}</code></pre>
+      <nav aria-label="Example reviews">
+        <NavLink to="/ex2/products/7/reviews/3">/products/7/reviews/3</NavLink>
+        <NavLink to="/ex2/products/12/reviews/40">/products/12/reviews/40</NavLink>
+      </nav>
+      <Routes>
+        <Route path="products/:productId/reviews/:reviewId" element={<Review />} />
+        <Route path="*" element={<p className="muted">Pick a link above.</p>} />
+      </Routes>
+    </section>
+  );
+}
+
+// ---- Exercise 3: navigate with replace ----
+function Ex3() {
+  const navigate = useNavigate();
+  const [name, setName] = useState('');
+  return (
+    <section className="card">
+      <h2 style={{ marginTop: 0 }}>Exercise 3 · Redirect after submit</h2>
+      <pre><code>{`navigate('/success', { replace: true });`}</code></pre>
+      <p><code>replace: true</code> swaps the form's history entry for the success page, so the Back button can't return to the submitted form.</p>
+      <form className="demo row" onSubmit={(e) => { e.preventDefault(); navigate('/ex3/success', { replace: true, state: { name: name || 'friend' } }); }}>
+        <label htmlFor="n">Name</label>
+        <input id="n" value={name} onChange={(e) => setName(e.target.value)} />
+        <button type="submit">Submit</button>
+      </form>
+    </section>
+  );
+}
+function Success() {
+  const { state } = useLocation();
+  return (
+    <section className="card">
+      <h2 style={{ marginTop: 0 }}>Success!</h2>
+      <p>Thanks, {state ? state.name : 'friend'}. Press the browser's Back button: you skip the form because its entry was replaced.</p>
+      <Link to="/ex3">Start again</Link>
+    </section>
+  );
+}
+
+// ---- Exercise 4: Outlet ----
+function Ex4Layout() {
+  return (
+    <section className="card">
+      <h2 style={{ marginTop: 0 }}>Exercise 4 · &lt;Outlet /&gt;</h2>
+      <p><code>&lt;Outlet /&gt;</code> goes inside a parent route's layout component. It marks where the matching child route renders, so the parent's navbar and frame stay on screen.</p>
+      <nav aria-label="Child routes">
+        <NavLink to="/ex4" end>Overview</NavLink>
+        <NavLink to="/ex4/settings">Settings</NavLink>
+        <NavLink to="/ex4/help">Help</NavLink>
+      </nav>
+      <div className="demo"><Outlet /></div>
+    </section>
+  );
+}
+
+function Shell() {
+  return (
+    <>
+      <h1>React Router exercises</h1>
+      <p className="sub">Week 13 Friday study guide · Exercises 1–4 with answers and live demos.</p>
+      <nav aria-label="Exercises">
+        <NavLink to="/ex1">Exercise 1</NavLink><NavLink to="/ex2">Exercise 2</NavLink>
+        <NavLink to="/ex3">Exercise 3</NavLink><NavLink to="/ex4">Exercise 4</NavLink>
+      </nav>
+      <Outlet />
+    </>
+  );
+}
+
+function App() {
+  return (
+    <HashRouter>
+      <Routes>
+        <Route element={<Shell />}>
+          <Route index element={<Ex1 />} />
+          <Route path="ex1/*" element={<Ex1 />} />
+          <Route path="ex2/*" element={<Ex2 />} />
+          <Route path="ex3" element={<Ex3 />} />
+          <Route path="ex3/success" element={<Success />} />
+          <Route path="ex4" element={<Ex4Layout />}>
+            <Route index element={<p>Overview: the default child (index route).</p>} />
+            <Route path="settings" element={<p>Settings child route.</p>} />
+            <Route path="help" element={<p>Help child route.</p>} />
+          </Route>
+        </Route>
+      </Routes>
+    </HashRouter>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

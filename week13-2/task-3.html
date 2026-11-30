@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React Router Demos · Week 13 Friday</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+main{max-width:980px}
+.app{display:grid;grid-template-columns:220px 1fr;gap:18px}
+@media(max-width:720px){.app{grid-template-columns:1fr}}
+.side{display:flex;flex-direction:column;gap:4px}
+.side a{padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:600}
+.side a.active{color:var(--on);background:var(--ac)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tabs a{padding:6px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none}
+.tabs a.active{color:var(--on);background:var(--ac);border-color:var(--ac)}
+.demo{padding:12px 14px;border:1px dashed var(--ac);border-radius:10px;margin-top:10px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.list a{display:block;padding:10px 14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;text-decoration:none}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@remix-run/router@1.19.2/dist/router.umd.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-router@6.26.2/dist/umd/react-router.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-router-dom@6.26.2/dist/umd/react-router-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+</head>
+<body>
+<main id="root"><p class="muted">Loading React…</p></main>
+<script type="text/babel">
+
+const { HashRouter, Routes, Route, Link, NavLink, Outlet, Navigate, useParams, useNavigate, useSearchParams, useLocation } = ReactRouterDOM;
+const { useState, createContext, useContext } = React;
+
+const books = [
+  { id: 1, title: 'Clean Code', topic: 'coding', year: 2008 },
+  { id: 2, title: 'Eloquent JavaScript', topic: 'coding', year: 2011 },
+  { id: 3, title: 'The Design of Everyday Things', topic: 'design', year: 1988 },
+  { id: 4, title: 'Hacking: The Art of Exploitation', topic: 'security', year: 2003 },
+  { id: 5, title: 'Refactoring UI', topic: 'design', year: 2018 },
+];
+
+// 1. Route configuration
+function D1() {
+  return (<section className="card"><h2 style={{marginTop:0}}>1 · Route configuration</h2>
+    <p>Every page of this app is declared once inside <code>&lt;Routes&gt;</code>. Each <code>&lt;Route path element&gt;</code> maps a URL to a component, and <code>path="*"</code> catches everything else.</p>
+    <p className="demo">Try a wrong address: <Link to="/nothing-here">#/nothing-here</Link></p></section>);
+}
+
+// 2. Link and NavLink
+function D2() {
+  return (<section className="card"><h2 style={{marginTop:0}}>2 · Link and NavLink</h2>
+    <p>The sidebar uses <code>NavLink</code>, which adds the <code>active</code> class to the current page. Plain <code>Link</code> just navigates.</p>
+    <div className="tabs"><NavLink to="/d2/a">Tab A</NavLink><NavLink to="/d2/b">Tab B</NavLink><Link to="/d1">Plain Link to demo 1</Link></div>
+    <Routes><Route path="a" element={<p className="demo">Tab A is active.</p>} /><Route path="b" element={<p className="demo">Tab B is active.</p>} /></Routes></section>);
+}
+
+// 3. URL parameters
+function BookDetail() {
+  const { id } = useParams();
+  const b = books.find((x) => x.id === Number(id));
+  if (!b) return <p className="demo">No book with id {id}.</p>;
+  return <p className="demo"><strong>{b.title}</strong> ({b.year}) · topic: {b.topic} · <Link to="/d3">back to list</Link></p>;
+}
+function D3() {
+  return (<section className="card"><h2 style={{marginTop:0}}>3 · URL parameters</h2>
+    <p><code>path=":id"</code> + <code>useParams()</code> reads the id from the URL.</p>
+    <Routes>
+      <Route index element={<ul className="list">{books.map((b) => <li key={b.id}><Link to={'/d3/' + b.id}>{b.title}</Link></li>)}</ul>} />
+      <Route path=":id" element={<BookDetail />} />
+    </Routes></section>);
+}
+
+// 4. Programmatic navigation
+function D4() {
+  const navigate = useNavigate();
+  const [n, setN] = useState('');
+  return (<section className="card"><h2 style={{marginTop:0}}>4 · Programmatic navigation</h2>
+    <p><code>useNavigate()</code> moves the user from code, for example after a form submits.</p>
+    <form className="demo row" onSubmit={(e) => { e.preventDefault(); if (n) navigate('/d3/' + n); }}>
+      <label htmlFor="bid">Book id (1–5)</label><input id="bid" type="number" min="1" max="5" value={n} onChange={(e) => setN(e.target.value)} style={{width:90}} />
+      <button type="submit">Open book</button><button type="button" className="ghost" onClick={() => navigate(-1)}>Back</button>
+    </form></section>);
+}
+
+// 5. Nested layouts
+function D5() {
+  return (<section className="card"><h2 style={{marginTop:0}}>5 · Nested layout with Outlet</h2>
+    <p>This frame stays put; only the area below changes.</p>
+    <div className="tabs"><NavLink to="/d5" end>Overview</NavLink><NavLink to="/d5/stats">Stats</NavLink><NavLink to="/d5/team">Team</NavLink></div>
+    <div className="demo"><Outlet /></div></section>);
+}
+
+// 6. Query parameters
+function D6() {
+  const [params, setParams] = useSearchParams();
+  const topic = params.get('topic') || 'all';
+  const shown = topic === 'all' ? books : books.filter((b) => b.topic === topic);
+  return (<section className="card"><h2 style={{marginTop:0}}>6 · Query parameters</h2>
+    <p><code>useSearchParams()</code> keeps the filter in the URL (<code>?topic={topic}</code>), so it survives a refresh and can be shared.</p>
+    <div className="tabs">{['all','coding','design','security'].map((t) => (
+      <button key={t} className={t === topic ? '' : 'ghost'} onClick={() => setParams(t === 'all' ? {} : { topic: t })}>{t}</button>))}</div>
+    <ul className="list">{shown.map((b) => <li key={b.id}><Link to={'/d3/' + b.id}>{b.title}</Link></li>)}</ul></section>);
+}
+
+// 7. Protected route
+const Auth = createContext(null);
+function ProtectedRoute({ children }) {
+  const { user } = useContext(Auth);
+  const location = useLocation();
+  if (!user) return <Navigate to="/d7/login" replace state={{ from: location.pathname }} />;
+  return children;
+}
+function Login() {
+  const { setUser } = useContext(Auth);
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  return (<section className="card"><h2 style={{marginTop:0}}>7 · Protected route: log in</h2>
+    <p>You were sent here because the dashboard needs a user. (Demo only: no real password.)</p>
+    <button onClick={() => { setUser('Ankhaa'); navigate(state && state.from ? state.from : '/d7/dashboard', { replace: true }); }}>Log in as Ankhaa</button></section>);
+}
+function Dashboard() {
+  const { user, setUser } = useContext(Auth);
+  return (<section className="card"><h2 style={{marginTop:0}}>7 · Protected dashboard</h2>
+    <p>Welcome, {user}. This page renders only when a user is logged in.</p>
+    <button className="ghost" onClick={() => setUser(null)}>Log out</button></section>);
+}
+
+// 8. Portfolio example
+function Portfolio() {
+  return (<section className="card"><h2 style={{marginTop:0}}>8 · Mini portfolio</h2>
+    <div className="tabs"><NavLink to="/d8" end>About</NavLink><NavLink to="/d8/projects">Projects</NavLink><NavLink to="/d8/contact">Contact</NavLink></div>
+    <div className="demo"><Outlet /></div></section>);
+}
+
+function NotFound() {
+  return (<section className="card"><h2 style={{marginTop:0}}>404 · Page not found</h2><p>No route matches this address.</p><Link className="btn" to="/">Back to demo 1</Link></section>);
+}
+
+function Layout() {
+  const items = ['Routes', 'Link & NavLink', 'URL params', 'Navigate in code', 'Nested layout', 'Query params', 'Protected route', 'Portfolio'];
+  return (
+    <>
+      <h1>React Router demos</h1>
+      <p className="sub">Week 13 Friday · eight small demos in one single-page app.</p>
+      <div className="app">
+        <nav className="side" aria-label="Demos">
+          {items.map((t, i) => <NavLink key={t} to={i === 6 ? '/d7/dashboard' : '/d' + (i + 1)}>{i + 1}. {t}</NavLink>)}
+        </nav>
+        <div><Outlet /></div>
+      </div>
+    </>
+  );
+}
+
+function App() {
+  const [user, setUser] = useState(null);
+  return (
+    <Auth.Provider value={{ user, setUser }}>
+      <HashRouter>
+        <Routes>
+          <Route path="/" element={<Layout />}>
+            <Route index element={<D1 />} />
+            <Route path="d1" element={<D1 />} />
+            <Route path="d2/*" element={<D2 />} />
+            <Route path="d3/*" element={<D3 />} />
+            <Route path="d4" element={<D4 />} />
+            <Route path="d5" element={<D5 />}>
+              <Route index element={<p>Overview: 5 books, 3 topics.</p>} />
+              <Route path="stats" element={<p>Newest book: {Math.max(...books.map((b) => b.year))}.</p>} />
+              <Route path="team" element={<p>Built by Ankhaa.</p>} />
+            </Route>
+            <Route path="d6" element={<D6 />} />
+            <Route path="d7/login" element={<Login />} />
+            <Route path="d7/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+            <Route path="d8" element={<Portfolio />}>
+              <Route index element={<p>I'm Ankhaa, a computer science student at Gachon University.</p>} />
+              <Route path="projects" element={<p>Homework hub, Book Search, Weather Dashboard, Course Catalog.</p>} />
+              <Route path="contact" element={<p>Find me on GitHub: cidkagehon-hue.</p>} />
+            </Route>
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+      </HashRouter>
+    </Auth.Provider>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
