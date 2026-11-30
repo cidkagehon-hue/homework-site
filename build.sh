@@ -21,6 +21,7 @@ cat <<'EOF'
   <header>
     <h1>Ankhaa's Homework Hub</h1>
     <p>Web Programming · Gachon University</p>
+    <p class="header-links"><a href="https://cidkagehon-hue.github.io/portfolio/">My portfolio</a> · <a href="https://github.com/cidkagehon-hue">GitHub</a></p>
   </header>
   <main id="main" tabindex="-1">
     <section class="view" id="view-weeks">

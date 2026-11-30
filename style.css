@@ -223,3 +223,6 @@ main:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   .week-card, .box { transition: none; }
 }
+
+.header-links { margin-top: 10px; }
+.header-links a { color: #ffffff; font-weight: 700; }
