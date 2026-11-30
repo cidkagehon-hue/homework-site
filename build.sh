@@ -28,6 +28,11 @@ cat <<'EOF'
   </header>
   <main id="main" tabindex="-1">
     <section class="view" id="view-weeks">
+      <a class="portfolio-banner" href="https://cidkagehon-hue.github.io/portfolio/">
+        <span class="pb-title">My personal page (portfolio)</span>
+        <span class="pb-text">A React app with React Router: Home, About, Projects, Contact. It also holds the React parts of Weeks 11–13: weather by city or latitude/longitude, profile editor, learning list.</span>
+        <span class="pb-go">Open portfolio →</span>
+      </a>
       <h2>Choose a week</h2>
       <div class="week-grid">
 EOF

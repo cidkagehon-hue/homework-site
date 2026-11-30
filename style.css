@@ -322,3 +322,12 @@ a:focus-visible, button:focus-visible { outline-color: var(--gold); }
 
 /* Week numbers: clear digits (the festive font uses old-style figures) */
 .week-name{font-family:"Nunito",system-ui,sans-serif;font-weight:800;letter-spacing:0}
+
+/* Personal page banner */
+.portfolio-banner{display:flex;flex-direction:column;gap:4px;margin:20px 0 6px;padding:18px 22px;color:#fff;text-decoration:none;border-radius:14px;background:linear-gradient(120deg,#14532d,#8b0f1f);box-shadow:0 6px 18px rgba(0,0,0,.18);border:2px solid #d4a017}
+.portfolio-banner:hover{transform:translateY(-2px)}
+.portfolio-banner:focus-visible{outline:3px solid #d4a017;outline-offset:3px}
+.pb-title{font-size:1.35rem;font-weight:800}
+.pb-text{color:#fde7b0}
+.pb-go{font-weight:700;color:#f2c14e}
+@media(prefers-reduced-motion:reduce){.portfolio-banner:hover{transform:none}}
