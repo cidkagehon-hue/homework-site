@@ -8,7 +8,12 @@
 <style>
 main{max-width:560px}
 form{display:flex;gap:10px;flex-wrap:wrap}
-form input{flex:1;min-width:160px}
+form input{flex:1;min-width:120px}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.modes button{padding:7px 14px;color:var(--ac);background:transparent;border:2px solid var(--ac);border-radius:20px}
+.modes button[aria-pressed="true"]{color:var(--on);background:var(--ac)}
+.coords label{align-self:center;font-weight:600}
+.hint{margin:6px 0 0;font-size:.88rem;color:var(--mut)}
 .widget{padding:24px;background:var(--card);border:1px solid var(--line);border-radius:14px}
 .place{margin:0;color:var(--mut);font-weight:600}
 .temp{margin:4px 0 0;font-size:3.4rem;font-weight:800;line-height:1.1}
@@ -44,6 +49,8 @@ function App() {
   const [weather, setWeather] = useState(null);
   const [status, setStatus] = useState('loading');             // loading | ready | error
   const [error, setError] = useState('');
+  const [mode, setMode] = useState('city');                    // city | coords
+  const [coords, setCoords] = useState({ lat: '37.5665', lon: '126.978' });
 
   // Runs AFTER render, every time the coordinates change
   useEffect(() => {
@@ -90,6 +97,19 @@ function App() {
     }
   }
 
+  // Latitude + longitude typed by the user
+  function showCoords(e) {
+    e.preventDefault();
+    const lat = Number(coords.lat), lon = Number(coords.lon);
+    let msg = '';
+    if (coords.lat.trim() === '' || coords.lon.trim() === '') msg = 'Enter both a latitude and a longitude.';
+    else if (Number.isNaN(lat) || Number.isNaN(lon)) msg = 'Latitude and longitude must be numbers.';
+    else if (lat < -90 || lat > 90) msg = 'Latitude must be between -90 and 90.';
+    else if (lon < -180 || lon > 180) msg = 'Longitude must be between -180 and 180.';
+    if (msg) { setError(msg); setStatus('error'); return; }
+    setPlace({ name: 'Coordinates ' + lat + ', ' + lon, lat, lon });
+  }
+
   // Bonus: use the browser's location
   function handleMyLocation() {
     if (!navigator.geolocation) { setError('Your browser does not support location.'); setStatus('error'); return; }
@@ -103,14 +123,33 @@ function App() {
   return (
     <>
       <h1>Weather dashboard</h1>
-      <p className="sub">Live data from Open-Meteo. No API key needed.</p>
+      <p className="sub">Live data from Open-Meteo. Search by city name or by latitude and longitude. No API key needed.</p>
 
-      <form onSubmit={searchCity}>
-        <label htmlFor="city" className="skip">City name</label>
-        <input id="city" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="City name, e.g. Busan" />
-        <button type="submit">Search</button>
-        <button type="button" className="ghost" onClick={handleMyLocation}>Use my location</button>
-      </form>
+      <div className="modes" role="group" aria-label="Search by">
+        <button type="button" aria-pressed={mode === 'city'} onClick={() => setMode('city')}>City name</button>
+        <button type="button" aria-pressed={mode === 'coords'} onClick={() => setMode('coords')}>Latitude + longitude</button>
+      </div>
+
+      {mode === 'city' ? (
+        <form onSubmit={searchCity}>
+          <label htmlFor="city" className="skip">City name</label>
+          <input id="city" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="City name, e.g. Busan" />
+          <button type="submit">Search</button>
+          <button type="button" className="ghost" onClick={handleMyLocation}>Use my location</button>
+        </form>
+      ) : (
+        <form className="coords" onSubmit={showCoords} noValidate>
+          <label htmlFor="lat">Latitude</label>
+          <input id="lat" type="number" step="any" min="-90" max="90" value={coords.lat}
+            onChange={(e) => setCoords({ ...coords, lat: e.target.value })} placeholder="37.5665" />
+          <label htmlFor="lon">Longitude</label>
+          <input id="lon" type="number" step="any" min="-180" max="180" value={coords.lon}
+            onChange={(e) => setCoords({ ...coords, lon: e.target.value })} placeholder="126.978" />
+          <button type="submit">Show weather</button>
+          <button type="button" className="ghost" onClick={handleMyLocation}>Use my location</button>
+        </form>
+      )}
+      {mode === 'coords' && <p className="hint">Latitude −90 to 90, longitude −180 to 180. Example: Ulaanbaatar is 47.92, 106.92.</p>}
 
       <div className="status" role="status">
         {status === 'loading' && <><span className="spinner"></span>Loading…</>}
