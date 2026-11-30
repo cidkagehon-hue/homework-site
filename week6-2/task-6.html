@@ -4,45 +4,34 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Country Search · Week 6 Friday</title>
+<link rel="stylesheet" href="../assets/hw.css">
 <style>
-:root{--bg:#f6faf9;--card:#fff;--ink:#12302c;--mut:#54706b;--line:#cfe0dc;--ac:#0f766e;--on:#fff;--bad:#b42318}
-@media(prefers-color-scheme:dark){:root{--bg:#0c1917;--card:#132522;--ink:#e3f2ef;--mut:#8fb0aa;--line:#254039;--ac:#2dd4bf;--on:#062b27;--bad:#f87171}}
-*{box-sizing:border-box}
-body{margin:0;padding:32px 16px;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:760px;margin:0 auto}
-h1{margin:0 0 4px;font-size:1.6rem}
-.sub{margin:0 0 20px;color:var(--mut)}
 form{display:flex;gap:10px;flex-wrap:wrap}
-label{width:100%;font-weight:600}
-input{flex:1;min-width:160px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:8px}
-input:focus,button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-button{padding:10px 18px;font:inherit;font-weight:700;color:var(--on);background:var(--ac);border:0;border-radius:8px;cursor:pointer}
-button:disabled{opacity:.55;cursor:not-allowed}
-#status{display:flex;align-items:center;gap:10px;min-height:28px;margin:14px 0;color:var(--mut)}
-#status.error{color:var(--bad)}
-.spinner{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--ac);border-radius:50%;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
+form label{width:100%}
+form input{flex:1;min-width:160px}
 .wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
-table{width:100%;border-collapse:collapse;min-width:520px}
-th,td{padding:11px 14px;text-align:left;border-top:1px solid var(--line)}
+table{min-width:560px}
+th,td{padding:11px 14px}
 thead th{border-top:0;color:var(--mut);font-size:.9rem}
-td img{display:block;width:44px;height:30px;object-fit:cover;border:1px solid var(--line);border-radius:3px}
-td.num,th.num{text-align:right}
+td img{display:block;width:40px;height:auto;border:1px solid var(--line);border-radius:3px}
+.num{text-align:right}
+.note{font-size:.85rem;color:var(--mut)}
 </style>
 </head>
 <body>
 <main>
   <h1>Country search</h1>
-  <p class="sub">Find countries by name with REST Countries. Results are sorted by population.</p>
+  <p class="sub">Find countries by name. Data comes live from the World Bank API; results are sorted by population.</p>
 
   <form id="searchForm">
     <label for="q">Country name</label>
-    <input id="q" type="text" value="korea" required autocomplete="off">
+    <input id="q" type="search" value="korea" autocomplete="off" required>
     <button id="goBtn" type="submit">Search</button>
   </form>
 
-  <p id="status"></p>
+  <p class="status" id="status" role="status"></p>
   <div id="out"></div>
+  <p class="note">Population: World Bank indicator SP.POP.TOTL (latest year available). Flags: flagcdn.com.</p>
 </main>
 
 <script>
@@ -50,16 +39,39 @@ td.num,th.num{text-align:right}
   const out = document.getElementById('out');
   const btn = document.getElementById('goBtn');
   const input = document.getElementById('q');
+  let countries = null;   // loaded once, then searched locally
 
-  function setStatus(text, cls, spin) {
-    statusEl.className = cls || '';
+  function setStatus(text, isError, spin) {
+    statusEl.className = 'status' + (isError ? ' error' : '');
     statusEl.textContent = '';
-    if (spin) {
-      const s = document.createElement('span');
-      s.className = 'spinner';
-      statusEl.append(s);
-    }
+    if (spin) { const s = document.createElement('span'); s.className = 'spinner'; statusEl.append(s); }
     statusEl.append(text);
+  }
+
+  async function getJSON(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
+  // Two requests in parallel: country details + latest population
+  async function loadCountries() {
+    const [meta, pop] = await Promise.all([
+      getJSON('https://api.worldbank.org/v2/country?format=json&per_page=400'),
+      getJSON('https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?format=json&per_page=400&mrnev=1'),
+    ]);
+    const popByCode = {};
+    pop[1].forEach((p) => { popByCode[p.countryiso3code] = { value: p.value, year: p.date }; });
+    return meta[1]
+      .filter((c) => c.region.value !== 'Aggregates')         // skip groups like "World"
+      .map((c) => ({
+        name: c.name,
+        iso2: c.iso2Code.toLowerCase(),
+        capital: c.capitalCity || '—',
+        region: c.region.value.trim(),
+        population: popByCode[c.id] ? popByCode[c.id].value : null,
+        year: popByCode[c.id] ? popByCode[c.id].year : '',
+      }));
   }
 
   function cell(text, cls) {
@@ -69,12 +81,11 @@ td.num,th.num{text-align:right}
     return td;
   }
 
-  function render(countries) {
+  function render(list) {
     out.textContent = '';
     const wrap = document.createElement('div');
     wrap.className = 'wrap';
     const table = document.createElement('table');
-
     const head = document.createElement('thead');
     const hr = document.createElement('tr');
     ['Flag', 'Country', 'Capital', 'Region', 'Population'].forEach((t) => {
@@ -84,52 +95,39 @@ td.num,th.num{text-align:right}
       hr.append(th);
     });
     head.append(hr);
-
     const body = document.createElement('tbody');
-    countries
-      .sort((a, b) => b.population - a.population)
-      .forEach((c) => {
-        const tr = document.createElement('tr');
-        const flagCell = document.createElement('td');
-        const img = document.createElement('img');
-        img.src = c.flags.svg || c.flags.png;
-        img.alt = c.flags.alt || ('Flag of ' + c.name.common);
-        img.width = 44; img.height = 30; img.loading = 'lazy';
-        flagCell.append(img);
-        tr.append(
-          flagCell,
-          cell(c.name.common),
-          cell(c.capital && c.capital.length ? c.capital.join(', ') : '—'),
-          cell(c.region),
-          cell(c.population.toLocaleString(), 'num')
-        );
-        body.append(tr);
-      });
-
+    list.forEach((c) => {
+      const tr = document.createElement('tr');
+      const flagCell = document.createElement('td');
+      const img = document.createElement('img');
+      img.src = 'https://flagcdn.com/w80/' + c.iso2 + '.png';
+      img.alt = 'Flag of ' + c.name;
+      img.width = 40; img.height = 27; img.loading = 'lazy';
+      flagCell.append(img);
+      tr.append(flagCell, cell(c.name), cell(c.capital), cell(c.region),
+        cell(c.population ? c.population.toLocaleString() + ' (' + c.year + ')' : 'No data', 'num'));
+      body.append(tr);
+    });
     table.append(head, body);
     wrap.append(table);
     out.append(wrap);
   }
 
-  async function findCountry(query) {
+  async function search(query) {
     btn.disabled = true;
     out.textContent = '';
-    setStatus('Loading…', '', true);
+    setStatus('Loading…', false, true);
     try {
-      const url = 'https://restcountries.com/v3.1/name/' + encodeURIComponent(query)
-        + '?fields=name,flags,capital,population,region';
-      const res = await fetch(url);
-      if (res.status === 404) throw new Error('NOT_FOUND');
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      render(data);
-      setStatus(data.length + (data.length === 1 ? ' country found.' : ' countries found.'));
+      if (!countries) countries = await loadCountries();
+      const q = query.toLowerCase();
+      const matches = countries
+        .filter((c) => c.name.toLowerCase().includes(q) || c.capital.toLowerCase().includes(q))
+        .sort((a, b) => (b.population || 0) - (a.population || 0));
+      if (matches.length === 0) { setStatus('No country matches "' + query + '". Check the spelling and try again.'); return; }
+      render(matches);
+      setStatus(matches.length + (matches.length === 1 ? ' country found.' : ' countries found.'));
     } catch (err) {
-      const msg = err.message === 'NOT_FOUND'
-        ? 'No country matches that name. Check the spelling and try again.'
-        : "We couldn't load the countries. Check your connection and try again.";
-      setStatus(msg, 'error');
-      console.error(err);
+      setStatus("We couldn't load the country data. Check your connection and try again.", true);
     } finally {
       btn.disabled = false;
     }
@@ -138,10 +136,10 @@ td.num,th.num{text-align:right}
   document.getElementById('searchForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const q = input.value.trim();
-    if (q) findCountry(q);
+    if (q) search(q);
   });
 
-  findCountry('korea');
+  search('korea');
 </script>
 </body>
 </html>
