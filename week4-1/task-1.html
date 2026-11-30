@@ -1,33 +1,43 @@
 <!DOCTYPE html>
-<html><body style="font-family:system-ui;padding:24px;text-align:center">
-  <style>
-    .done { background: #16a34a !important; }
-  </style>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Click Counter · Week 4 Class Activity</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+main{max-width:420px;text-align:center}
+#clicker{padding:14px 34px;font-size:1.1rem;transition:background .3s}
+#clicker.done{background:var(--ok)}
+.count{margin:16px 0 4px;font-size:3rem;font-weight:800}
+</style>
+</head>
+<body>
+<main>
+  <h1>Click counter</h1>
+  <p class="sub">Exercise 1: click the button five times.</p>
+  <div class="card">
+    <button id="clicker" type="button">Click me!</button>
+    <p class="count" id="count" aria-live="polite">0</p>
+    <p class="muted" id="message">Keep clicking…</p>
+  </div>
+</main>
+<script>
+  const btn = document.querySelector('#clicker');
+  const countEl = document.querySelector('#count');
+  const msg = document.querySelector('#message');
+  let count = 0;
 
-  <button id="clicker" style="
-    padding:14px 32px;font-size:18px;border:none;
-    background:#1a56db;color:white;border-radius:10px;
-    cursor:pointer;transition:background .3s">
-    Click me!
-  </button>
-
-  <p id="count" style="font-size:32px;font-weight:bold;margin:16px 0">0</p>
-  <p id="message" style="font-size:16px;color:#666">Keep clicking...</p>
-
-  <script>
-    const btn = document.querySelector('#clicker');
-const countEl = document.querySelector('#count');
-const msg = document.querySelector('#message');
-let count = 0;
-
-btn.addEventListener('click', () => {
-  count++;
-  countEl.textContent = count;
-  if (count >= 5) {
-    btn.classList.add('done');
-    msg.textContent = '🎉 Congratulations! You clicked 5 times!';
-  }
-});
-  </script>
+  btn.addEventListener('click', () => {
+    count++;
+    countEl.textContent = count;
+    if (count >= 5) {
+      btn.classList.add('done');                 // classList instead of inline style
+      msg.textContent = 'You clicked ' + count + ' times. Goal reached!';
+    } else {
+      msg.textContent = (5 - count) + ' more to go…';
+    }
+  });
+</script>
 </body>
 </html>

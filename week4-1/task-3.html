@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>To-Do List · Week 4 Class Activity</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+main{max-width:460px}
+.add-row{display:flex;gap:8px;margin-bottom:14px}
+.add-row input{flex:1;min-width:0}
+#todo-list{list-style:none;margin:0;padding:0}
+.todo-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin-bottom:6px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.todo-item.done span{text-decoration:line-through;color:var(--mut)}
+.todo-item span{cursor:pointer;flex:1}
+.del-btn{padding:4px 10px;font-size:.85rem;background:var(--bad)}
+#empty-msg{text-align:center;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+  <h1>My to-do list</h1>
+  <p class="sub">Exercise 3: create and remove elements. Click a task to mark it done.</p>
+  <form class="add-row" id="add-form">
+    <label for="todo-input" class="skip">New task</label>
+    <input id="todo-input" type="text" placeholder="Add a task…" autocomplete="off">
+    <button type="submit">Add</button>
+  </form>
+  <ul id="todo-list"></ul>
+  <p id="empty-msg">No tasks yet. Add one above.</p>
+</main>
+<script>
+  const form = document.querySelector('#add-form');
+  const input = document.querySelector('#todo-input');
+  const list = document.querySelector('#todo-list');
+  const emptyMsg = document.querySelector('#empty-msg');
+
+  function updateEmpty() {
+    emptyMsg.hidden = list.children.length > 0;
+  }
+
+  function addTask(text) {
+    const li = document.createElement('li');
+    li.className = 'todo-item';
+    const span = document.createElement('span');
+    span.textContent = text;                      // textContent: typed text is never run as HTML
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'del-btn';
+    del.textContent = 'Delete';
+    del.setAttribute('aria-label', 'Delete ' + text);
+    li.append(span, del);
+    list.appendChild(li);
+    updateEmpty();
+  }
+
+  // Submit handles both the button and the Enter key
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    addTask(text);
+    input.value = '';
+    input.focus();
+  });
+
+  // Event delegation: one listener for every task
+  list.addEventListener('click', (e) => {
+    const li = e.target.closest('li');
+    if (!li) return;
+    if (e.target.classList.contains('del-btn')) li.remove();
+    else li.classList.toggle('done');
+    updateEmpty();
+  });
+
+  updateEmpty();
+</script>
+</body>
+</html>

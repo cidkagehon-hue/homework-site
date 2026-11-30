@@ -1,54 +1,64 @@
 <!DOCTYPE html>
-<html><body style="font-family:system-ui;padding:20px;max-width:420px;margin:auto">
-  <style>
-    h2 { color: #1a56db; }
-    #search { width:100%; padding:10px 14px; font-size:16px;
-      border:2px solid #1a56db; border-radius:10px; margin-bottom:14px; }
-    .student { padding:10px 14px; margin-bottom:6px; background:#f0f4ff;
-      border-radius:8px; border:1px solid #c8d4f0; font-size:15px; }
-    mark { background: #f7df1e; border-radius: 3px; }
-    #no-results { display:none; color:#9ca3af; text-align:center; padding:20px; }
-  </style>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Search · Week 4 Class Activity</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+main{max-width:460px}
+#search{width:100%;margin-bottom:14px}
+#students{list-style:none;margin:0;padding:0}
+.student{padding:10px 14px;margin-bottom:6px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+mark{background:#fde68a;color:#12302c;border-radius:3px;padding:0 1px}
+#no-results{text-align:center;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Student search</h1>
+  <p class="sub">Exercise 4: filter the list live with the input event.</p>
+  <label for="search" class="skip">Search students</label>
+  <input id="search" type="search" placeholder="Type a name…" autocomplete="off">
+  <p class="muted" id="result-count" aria-live="polite"></p>
+  <ul id="students"></ul>
+  <p id="no-results" hidden>No students match your search.</p>
+</main>
+<script>
+  const names = ['Kim Minjun', 'Lee Seoyeon', 'Park Jiho', 'Choi Yuna', 'Jung Hyunwoo',
+                 'Ankhaa', 'Tuvshin Bat', 'Nguyen Linh', 'Sato Haruto', 'Rahimov Aziz'];
+  const search = document.querySelector('#search');
+  const listEl = document.querySelector('#students');
+  const noResults = document.querySelector('#no-results');
+  const countEl = document.querySelector('#result-count');
 
-  <h2>Student Search</h2>
-  <input id="search" type="text" placeholder="Search students...">
-  <div id="student-list">
-    <div class="student" data-name="Kim Jisoo">Kim Jisoo — Web Programming</div>
-    <div class="student" data-name="Park Minjun">Park Minjun — Computer Science</div>
-    <div class="student" data-name="Lee Sooyeon">Lee Sooyeon — Software Engineering</div>
-    <div class="student" data-name="Choi Hyunwoo">Choi Hyunwoo — Artificial Intelligence</div>
-    <div class="student" data-name="Jung Yuna">Jung Yuna — Data Science</div>
-    <div class="student" data-name="Kang Seojun">Kang Seojun — Web Programming</div>
-  </div>
-  <p id="no-results">No students found.</p>
+  // Builds "Ki<mark>m M</mark>injun" with DOM nodes, no innerHTML
+  function highlight(name, query) {
+    const frag = document.createDocumentFragment();
+    if (!query) { frag.append(name); return frag; }
+    const i = name.toLowerCase().indexOf(query);
+    const mark = document.createElement('mark');
+    mark.textContent = name.slice(i, i + query.length);
+    frag.append(name.slice(0, i), mark, name.slice(i + query.length));
+    return frag;
+  }
 
-  <script>
-  const searchInp = document.querySelector('#search');
-const students = document.querySelectorAll('.student');
-const noResults = document.querySelector('#no-results');
+  function render() {
+    const q = search.value.trim().toLowerCase();
+    const matches = names.filter((n) => n.toLowerCase().includes(q));
+    listEl.textContent = '';
+    matches.forEach((n) => {
+      const li = document.createElement('li');
+      li.className = 'student';
+      li.appendChild(highlight(n, q));
+      listEl.appendChild(li);
+    });
+    noResults.hidden = matches.length > 0;
+    countEl.textContent = matches.length + ' of ' + names.length + ' students';
+  }
 
-searchInp.addEventListener('input', (e) => {
-  const term = e.target.value.toLowerCase();
-  let visible = 0;
-  students.forEach(s => {
-    const name = s.dataset.name.toLowerCase();
-    if (name.includes(term)) {
-      s.style.display = '';
-      visible++;
-      // Bonus: highlight match
-      if (term) {
-        const rx = new RegExp(`(${term})`, 'gi');
-        s.innerHTML = s.dataset.name.replace(rx, '<mark>$1</mark>')
-          + ' — ' + s.textContent.split('—')[1].trim();
-      } else {
-        s.textContent = s.dataset.name + ' — '
-          + s.textContent.split('—')[1].trim();
-      }
-    } else {
-      s.style.display = 'none';
-    }
-  });
-  noResults.style.display = visible === 0 ? 'block' : 'none';
-});
-  </script>
-</body></html>
+  search.addEventListener('input', render);
+  render();
+</script>
+</body>
+</html>
