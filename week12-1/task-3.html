@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counter with History · Week 12 Monday (Code Challenge)</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+.items{list-style:none;margin:10px 0 0;padding:0}
+.items li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;margin-bottom:6px;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.x{padding:2px 9px;color:var(--bad);background:transparent;border:1px solid var(--bad)}
+.big{font-size:2.6rem;font-weight:800;margin:6px 0;font-variant-numeric:tabular-nums}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+main{max-width:460px;text-align:center}
+.hist{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.hist span{min-width:38px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.hist span:last-child{border-color:var(--ac);font-weight:700}
+.row{justify-content:center}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+</head>
+<body>
+<main id="root"><p class="muted">Loading React…</p></main>
+<script type="text/babel">
+
+const { useState } = React;
+
+function App() {
+  // history holds every value; count is always its last item
+  const [history, setHistory] = useState([0]);
+  const count = history[history.length - 1];
+
+  const push = (value) => setHistory((h) => [...h, value]);
+  const undo = () => setHistory((h) => (h.length > 1 ? h.slice(0, -1) : h));
+
+  return (
+    <section className="card">
+      <h1>Counter with history</h1>
+      <p className="sub">Code challenge: +1, −1, reset, the last 5 values and undo.</p>
+      <p className="big" aria-live="polite">{count}</p>
+      <div className="row">
+        <button onClick={() => push(count + 1)}>+1</button>
+        <button onClick={() => push(count - 1)}>−1</button>
+        <button className="ghost" onClick={() => push(0)}>Reset</button>
+        <button className="ghost" onClick={undo} disabled={history.length < 2}>Undo</button>
+      </div>
+      <p className="muted" style={{ marginBottom: 0 }}>Last 5 values</p>
+      <div className="hist">{history.slice(-5).map((v, i) => <span key={history.length - 5 + i}>{v}</span>)}</div>
+    </section>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
