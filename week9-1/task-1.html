@@ -12,7 +12,8 @@ figcaption{margin-top:6px;color:var(--mut);font-size:.92rem}
 pre{margin:8px 0 0;padding:12px 14px;overflow-x:auto;background:#0b1f1c;color:#d7f5ef;border-radius:8px;font:13px/1.6 ui-monospace,monospace}
 .fix h3{margin:0 0 6px}
 .fix p{margin:6px 0}
-.score{font-size:1.4rem;font-weight:800;color:var(--ok)}
+.score{font-size:1.4rem;font-weight:800}
+.bad{color:#d97706}.good{color:var(--ok)}
 </style>
 </head>
 <body>
@@ -23,88 +24,91 @@ pre{margin:8px 0 0;padding:12px 14px;overflow-x:auto;background:#0b1f1c;color:#d
 
   <section class="card">
     <h2 style="margin-top:0">1. Introduction</h2>
-    <p>I used Google Lighthouse (through PageSpeed Insights, mobile) to check the accessibility of my homework site,
-      <a href="https://cidkagehon-hue.github.io/homework-site/">cidkagehon-hue.github.io/homework-site</a>.
-      I ran it once before and once after my changes on 30 November 2026.</p>
+    <p>I audited my own portfolio page from Week 3,
+      <a href="../week3-2/task-7.html">CSS Advanced Portfolio</a>
+      (<code>cidkagehon-hue.github.io/homework-site/week3-2/task-7.html</code>), with Google Lighthouse through PageSpeed Insights (mobile).
+      All screenshots below are real captures of that page, taken before and after my changes on 30 November 2026.</p>
   </section>
 
   <section class="card">
     <h2 style="margin-top:0">2. Before the improvements</h2>
-    <p>Initial accessibility score: <span class="score">100 / 100</span></p>
-    <p>Lighthouse found no failing audits. Lighthouse can only test about a third of accessibility problems automatically,
-      so I also tested the site with only the keyboard and checked colors with a contrast checker. That found the four problems below.</p>
+    <p>Accessibility score: <span class="score bad">96 / 100</span></p>
     <figure>
-      <img src="before.webp" alt="PageSpeed Insights before the changes: Performance 100, Accessibility 100, Best Practices 100, SEO 90" width="941" height="412" loading="lazy">
-      <figcaption>Lighthouse scores before the changes.</figcaption>
+      <img src="a11y-before-scores.webp" alt="PageSpeed Insights report from Nov 30 2026, 3:49 PM for week3-2/task-7.html: Performance 100, Accessibility 96, Best Practices 100, SEO 90" width="941" height="409" loading="lazy">
+      <figcaption>Lighthouse report for my page before the changes (3:49 PM).</figcaption>
     </figure>
+    <figure>
+      <img src="a11y-before-audit.webp" alt="Accessibility section scoring 96 with one failing audit: Document does not have a main landmark" width="941" height="412" loading="lazy">
+      <figcaption>The failing audit: "Document does not have a main landmark."</figcaption>
+    </figure>
+    <p>While testing with the keyboard I also found problems Lighthouse does not check: there was no way to skip the navigation, the nav links went nowhere (<code>href="#"</code>), the brand still said "Kim Jisoo" instead of my name, and the grey subtitle was hard to read in dark mode.</p>
   </section>
 
   <h2>3. Accessibility fixes</h2>
 
   <section class="card fix">
-    <h3>Fix 1: Skip link</h3>
-    <p><strong>Problem:</strong> Keyboard users had to Tab through the whole header before reaching the week list (WCAG 2.4.1 Bypass Blocks, Level A).</p>
-    <p><strong>Fix:</strong> A "Skip to main content" link is now the first thing in the page. It stays hidden until it gets keyboard focus.</p>
+    <h3>Fix 1: Main landmark (the failing audit)</h3>
+    <p>I wrapped the page content in <code>&lt;main&gt;</code> and put the navigation inside <code>&lt;header&gt;</code>, so screen reader users can jump straight to the content.</p>
+    <pre><code>&lt;!-- before --&gt;
+&lt;nav&gt;...&lt;/nav&gt;
+&lt;section class="hero"&gt;...&lt;/section&gt;
+&lt;section class="skills-section"&gt;...&lt;/section&gt;
+
+&lt;!-- after --&gt;
+&lt;header&gt;&lt;nav aria-label="Main"&gt;...&lt;/nav&gt;&lt;/header&gt;
+&lt;main id="main"&gt;
+  &lt;section class="hero" id="top"&gt;...&lt;/section&gt;
+  &lt;section class="skills-section" id="skills"&gt;...&lt;/section&gt;
+&lt;/main&gt;</code></pre>
+  </section>
+
+  <section class="card fix">
+    <h3>Fix 2: Skip link</h3>
+    <p>A "Skip to main content" link is now the first element. It stays hidden until it gets keyboard focus (WCAG 2.4.1 Bypass Blocks).</p>
     <pre><code>&lt;a class="skip-link" href="#main"&gt;Skip to main content&lt;/a&gt;
-...
-&lt;main id="main" tabindex="-1"&gt;
 
 .skip-link       { position: absolute; left: -9999px; }
 .skip-link:focus { left: 8px; }</code></pre>
   </section>
 
   <section class="card fix">
-    <h3>Fix 2: Color contrast on "Coming soon" cards</h3>
-    <p><strong>Problem:</strong> The empty week cards used <code>opacity: 0.45</code>, so their text was too faint (below the 4.5:1 ratio for body text, WCAG 1.4.3).</p>
-    <p><strong>Fix:</strong> Solid muted colors instead of transparency. The back button's hover text (white on light teal) also moved to the darker teal.</p>
-    <pre><code>/* before */
-.week-card.empty { opacity: 0.45; border-style: dashed; }
+    <h3>Fix 3: Working navigation and a visible focus ring</h3>
+    <p>The links pointed to <code>#</code>, so they did nothing. They now jump to real sections, the nav is a list, the brand shows my name, and focused links get a clear outline (WCAG 2.4.7).</p>
+    <pre><code>&lt;!-- before --&gt;
+&lt;span&gt;Kim Jisoo&lt;/span&gt;
+&lt;div&gt;&lt;a href="#"&gt;Home&lt;/a&gt;&lt;a href="#"&gt;Skills&lt;/a&gt;&lt;/div&gt;
 
-/* after */
-.week-card.empty { color: var(--muted); background: transparent;
-                   border-color: var(--muted); border-style: dashed; }</code></pre>
+&lt;!-- after --&gt;
+&lt;a class="brand" href="#top"&gt;Ankhaa&lt;/a&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href="#top"&gt;Home&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="#skills"&gt;Skills&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
+
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }</code></pre>
   </section>
 
   <section class="card fix">
-    <h3>Fix 3: Keyboard-friendly preview window</h3>
-    <p><strong>Problem:</strong> When a homework preview opened, keyboard focus stayed behind it on the page, and screen readers didn't announce it.</p>
-    <p><strong>Fix:</strong> The preview is now a labelled dialog. Focus moves to Close when it opens and returns to the box you clicked when it closes. Escape still closes it.</p>
-    <pre><code>&lt;div id="preview-area" role="dialog" aria-modal="true" aria-label="Homework preview" hidden&gt;
+    <h3>Fix 4: Contrast and reduced motion</h3>
+    <p>The subtitle used a fixed grey (<code>#64748b</code>) that was too faint on the dark-mode background. It now uses a color token that changes with the theme. The nav link grey went from <code>#94a3b8</code> to the lighter <code>#cbd5e1</code> on the dark bar. Visitors who turn on "reduce motion" no longer get the slide-in animation.</p>
+    <pre><code>:root { --muted: #475569; }
+@media (prefers-color-scheme: dark) { :root { --muted: #9cc2a8; } }
+.hero p { color: var(--muted); }
 
-function openPreview(src) {
-  lastFocus = document.activeElement;
-  ...
-  document.querySelector('#close-btn').focus();
-}
-function closePreview() {
-  ...
-  if (lastFocus) lastFocus.focus();
-}</code></pre>
-  </section>
-
-  <section class="card fix">
-    <h3>Fix 4: Visible focus outline</h3>
-    <p><strong>Problem:</strong> On the teal cards, the browser's default focus ring was hard to see (WCAG 2.4.7 Focus Visible).</p>
-    <p><strong>Fix:</strong> A thick outline whenever a link or button gets keyboard focus.</p>
-    <pre><code>a:focus-visible, button:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
+@media (prefers-reduced-motion: reduce) {
+  .hero h1, .hero p { animation: none; }
 }</code></pre>
   </section>
 
   <section class="card">
     <h2 style="margin-top:0">4. After the improvements</h2>
-    <p>Final accessibility score: <span class="score">100 / 100</span></p>
+    <p>Accessibility score: <span class="score good">100 / 100</span> (SEO also went from 90 to 100 after I added a meta description.)</p>
     <figure>
-      <img src="after.webp" alt="PageSpeed Insights after the changes: Performance 100, Accessibility 100, Best Practices 100, SEO 100" width="941" height="409" loading="lazy">
-      <figcaption>Lighthouse scores after the changes.</figcaption>
+      <img src="a11y-after-scores.webp" alt="PageSpeed Insights report from Nov 30 2026, 3:54 PM for week3-2/task-7.html: Performance 100, Accessibility 100, Best Practices 100, SEO 100" width="941" height="409" loading="lazy">
+      <figcaption>Lighthouse report for the same page after the changes (3:54 PM).</figcaption>
     </figure>
   </section>
 
   <section class="card">
     <h2 style="margin-top:0">5. Conclusion</h2>
-    <p>The score stayed at 100, but the site is now easier to use for keyboard and screen reader users:
-      they can skip the header, see where focus is, read every card clearly, and use the preview window without getting lost.</p>
+    <p>Fixing the missing main landmark took the score from 96 to 100. The other three fixes don't change the score, but they make the page usable with a keyboard and readable in dark mode, which Lighthouse cannot test on its own.</p>
   </section>
 </main>
 </body>
