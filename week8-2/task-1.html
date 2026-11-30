@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registration with JS Validation · Week 8</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+main{max-width:600px}
+fieldset{margin:0 0 18px;padding:18px 20px 4px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+legend{padding:0 8px;font-weight:700;color:var(--ac)}
+.field{margin-bottom:14px}
+.field label{display:block;margin-bottom:5px}
+.field input,.field select{width:100%}
+.field input.valid{border-color:var(--ok)}
+.field input.invalid,.field select.invalid{border-color:var(--bad)}
+.msg{min-height:1.3em;margin:4px 0 0;font-size:.85rem;color:var(--bad)}
+.meter{height:6px;margin-top:6px;background:var(--line);border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;transition:width .25s,background .25s}
+.terms{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.terms input{width:20px;height:20px;accent-color:var(--ac)}
+#submitBtn{width:100%;margin-top:6px}
+#done{display:none}
+#done.show{display:block}
+</style>
+</head>
+<body>
+<main>
+  <h1>Student registration</h1>
+  <p class="sub">Each field checks itself while you type. Errors explain how to fix them.</p>
+
+  <form id="regForm" action="/register" method="post" novalidate>
+    <fieldset>
+      <legend>Personal Info</legend>
+      <div class="field">
+        <label for="fullname">Full Name</label>
+        <input id="fullname" name="fullname" type="text" autocomplete="name" aria-describedby="fullname-msg">
+        <p class="msg" id="fullname-msg"></p>
+      </div>
+      <div class="field">
+        <label for="sid">Student ID</label>
+        <input id="sid" name="sid" type="text" inputmode="numeric" placeholder="202612345" aria-describedby="sid-msg">
+        <p class="msg" id="sid-msg"></p>
+      </div>
+      <div class="field">
+        <label for="major">Major</label>
+        <select id="major" name="major" aria-describedby="major-msg">
+          <option value="">Select your major</option>
+          <option>Computer Engineering</option>
+          <option>Software Engineering</option>
+          <option>Artificial Intelligence</option>
+          <option>Cybersecurity</option>
+        </select>
+        <p class="msg" id="major-msg"></p>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Account Info</legend>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-msg">
+        <p class="msg" id="email-msg"></p>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" aria-describedby="password-msg">
+        <div class="meter" aria-hidden="true"><i id="meterBar"></i></div>
+        <p class="msg" id="password-msg"></p>
+      </div>
+      <div class="field">
+        <label for="confirm">Confirm Password</label>
+        <input id="confirm" name="confirm" type="password" autocomplete="new-password" aria-describedby="confirm-msg">
+        <p class="msg" id="confirm-msg"></p>
+      </div>
+      <div class="field">
+        <label for="phone">Phone (optional)</label>
+        <input id="phone" name="phone" type="text" inputmode="tel" placeholder="010-1234-5678" aria-describedby="phone-msg">
+        <p class="msg" id="phone-msg"></p>
+      </div>
+    </fieldset>
+
+    <div class="terms">
+      <input type="checkbox" id="terms" name="terms" aria-describedby="terms-msg">
+      <label for="terms">I agree to the terms</label>
+    </div>
+    <p class="msg" id="terms-msg"></p>
+
+    <button type="submit" id="submitBtn">Register</button>
+  </form>
+
+  <p class="card" id="done" role="status"></p>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  // Each rule returns an error message, or '' when the value is valid
+  const rules = {
+    fullname: (v) => v.trim().length < 2 ? 'Enter your full name (at least 2 characters).' : '',
+    sid:      (v) => !/^\d{9}$/.test(v) ? 'Student ID must be exactly 9 digits.' : '',
+    major:    (v) => v === '' ? 'Choose your major.' : '',
+    email:    (v) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? 'Enter an email like you@gachon.ac.kr.' : '',
+    password: (v) => v.length < 8 ? 'Use at least 8 characters.'
+                  : !/[0-9]/.test(v) ? 'Add at least one number.'
+                  : !/[A-Za-z]/.test(v) ? 'Add at least one letter.' : '',
+    confirm:  (v) => v === '' ? 'Type your password again.'
+                  : v !== $('password').value ? 'Passwords do not match.' : '',
+    phone:    (v) => v !== '' && !/^\d{3}-\d{4}-\d{4}$/.test(v) ? 'Use the format 010-1234-5678.' : '',
+  };
+
+  function check(id) {
+    const el = $(id);
+    const error = rules[id](el.value);
+    $(id + '-msg').textContent = error;            // custom error message
+    el.classList.toggle('invalid', !!error);
+    el.classList.toggle('valid', !error && el.value !== '');
+    el.setAttribute('aria-invalid', error ? 'true' : 'false');
+    return !error;
+  }
+
+  // Real-time feedback: validate after the user has started typing
+  Object.keys(rules).forEach((id) => {
+    $(id).addEventListener('input', () => {
+      check(id);
+      if (id === 'password' && $('confirm').value) check('confirm');
+    });
+    $(id).addEventListener('blur', () => check(id));
+  });
+
+  // Password strength meter
+  $('password').addEventListener('input', (e) => {
+    const v = e.target.value;
+    let score = 0;
+    if (v.length >= 8) score++;
+    if (/[0-9]/.test(v) && /[A-Za-z]/.test(v)) score++;
+    if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
+    if (/[^A-Za-z0-9]/.test(v)) score++;
+    const colors = ['var(--bad)', 'var(--bad)', '#f59e0b', 'var(--ok)', 'var(--ok)'];
+    $('meterBar').style.width = (score * 25) + '%';
+    $('meterBar').style.background = colors[score];
+  });
+
+  function checkTerms() {
+    const ok = $('terms').checked;
+    $('terms-msg').textContent = ok ? '' : 'You must agree to the terms.';
+    return ok;
+  }
+  $('terms').addEventListener('change', checkTerms);
+
+  $('regForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const results = Object.keys(rules).map(check);
+    const allValid = results.every(Boolean) && checkTerms();
+    if (!allValid) {
+      const firstBad = document.querySelector('[aria-invalid="true"]') || $('terms');
+      firstBad.focus();                             // move the user to the first problem
+      return;
+    }
+    $('done').textContent = 'Welcome, ' + $('fullname').value.trim() + '! Your account was created.';
+    $('done').classList.add('show');
+    e.target.reset();
+    document.querySelectorAll('.valid').forEach((el) => el.classList.remove('valid'));
+    $('meterBar').style.width = '0';
+  });
+</script>
+</body>
+</html>
