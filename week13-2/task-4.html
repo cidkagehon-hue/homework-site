@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework: Portfolio with React Router · Week 13 Friday</title>
+<meta name="description" content="Ankhaa's Week 13 Friday homework: my personal portfolio rebuilt as a React single-page app with React Router v6.">
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+pre{margin:8px 0 0;padding:12px 14px;overflow-x:auto;background:#0b1f1c;color:#d7f5ef;border-radius:8px;font:13px/1.6 ui-monospace,monospace}
+.links{display:flex;gap:10px;flex-wrap:wrap}
+td:first-child{font-weight:700;white-space:nowrap}
+.check li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to main content</a>
+<main id="content">
+  <h1>Homework: portfolio with React Router</h1>
+  <p class="sub">Week 13 Friday · my personal page as a React single-page app</p>
+
+  <section class="card">
+    <h2 style="margin-top:0">My personal page</h2>
+    <p>The homework is my own portfolio, so it lives in its own repository and is published with GitHub Pages.</p>
+    <div class="links">
+      <a class="btn" href="https://cidkagehon-hue.github.io/portfolio/">Open my portfolio</a>
+      <a class="btn ghost" href="https://github.com/cidkagehon-hue/portfolio">GitHub repository</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0">Pages and routes</h2>
+    <table>
+      <thead><tr><th>Route</th><th>Page</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://cidkagehon-hue.github.io/portfolio/#/">/</a></td><td>Home: hero, 3 stat callouts (projects, technologies, weeks), the weather widget</td></tr>
+        <tr><td><a href="https://cidkagehon-hue.github.io/portfolio/#/about">/about</a></td><td>About: photo, bio, education, skills, profile editor and learning list</td></tr>
+        <tr><td><a href="https://cidkagehon-hue.github.io/portfolio/#/projects">/projects</a></td><td>Projects: grid of ProjectCard components, filter by tech, likes, live GitHub repos</td></tr>
+        <tr><td><a href="https://cidkagehon-hue.github.io/portfolio/#/projects/weather">/projects/:id</a></td><td>ProjectDetail: reads the id with <code>useParams</code>, Back button with <code>useNavigate(-1)</code></td></tr>
+        <tr><td><a href="https://cidkagehon-hue.github.io/portfolio/#/contact">/contact</a></td><td>Contact: controlled form (Week 13 Mon), logs the form object to the console</td></tr>
+        <tr><td><a href="https://cidkagehon-hue.github.io/portfolio/#/no-such-page">*</a></td><td>404 page with a link back home</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0">Structure</h2>
+    <p>Projects and profile data are in a separate <code>data.js</code>, not hardcoded in the JSX. Every page shares one <code>Layout</code> with a <code>NavLink</code> nav (the current page is highlighted) and a footer.</p>
+    <pre><code>src/
+  data.js            PROJECTS, PROFILE, SKILLS, WEEK_MAP
+  components.jsx     hooks + ProjectCard, SkillBar, Tag, StatCard
+  Layout.jsx         NavBar (NavLink) + Footer
+  pages/
+    Home.jsx         hero, stats, WeatherWidget
+    About.jsx        profile, ProfileEditor, LearningList
+    Projects.jsx     filter + ProjectCard grid + GitHubRepos
+    ProjectDetail.jsx
+    Contact.jsx
+    NotFound.jsx
+  main.jsx           &lt;HashRouter&gt; + &lt;Routes&gt;
+js/                  the same files compiled to plain JavaScript</code></pre>
+    <p class="muted">It uses <code>HashRouter</code> because GitHub Pages only serves real files, so a reload on <code>/about</code> would otherwise give GitHub's 404.</p>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0">React from each week on my personal page</h2>
+    <ul class="check">
+      <li><b>Week 11</b> (props): ProjectCard, SkillBar, Tag and StatCard components.</li>
+      <li><b>Week 12 Mon</b> (useState): likes, tech filter, theme toggle, and a learning list that adds, ticks and removes items without mutating the array.</li>
+      <li><b>Week 12 Fri</b> (useEffect): weather widget by city name, latitude + longitude or my location, with an abortable fetch and error messages; live GitHub repos; page titles.</li>
+      <li><b>Week 13 Mon</b> (forms): profile editor on About (validation, live bio counter, photo preview with <code>useRef</code>, skill tags) and the contact form.</li>
+      <li><b>Week 13 Fri</b> (router): everything in the table above.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
