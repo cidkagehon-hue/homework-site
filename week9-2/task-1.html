@@ -12,8 +12,10 @@ figcaption{margin-top:6px;color:var(--mut);font-size:.92rem}
 pre{margin:8px 0 0;padding:12px 14px;overflow-x:auto;background:#0b1f1c;color:#d7f5ef;border-radius:8px;font:13px/1.6 ui-monospace,monospace}
 .fix h3{margin:0 0 6px}
 .fix p{margin:6px 0}
-.score{font-size:1.4rem;font-weight:800;color:var(--ok)}
+.score{font-size:1.4rem;font-weight:800}
+.bad{color:#d97706}.good{color:var(--ok)}
 .summary{border-left:4px solid var(--ac)}
+table td,table th{padding:8px 6px}
 </style>
 </head>
 <body>
@@ -24,66 +26,88 @@ pre{margin:8px 0 0;padding:12px 14px;overflow-x:auto;background:#0b1f1c;color:#d
 
   <section class="card summary">
     <h2 style="margin-top:0">What I changed</h2>
-    <p>I made the page script non-blocking with <code>defer</code>, converted the report screenshots from PNG to WebP (about 80% smaller) with fixed width and height, and moved all homework pages onto one shared stylesheet the browser caches once.
-      The Performance score stayed at 100 while the site grew to more than 100 pages, and adding a page description raised SEO from 90 to 100.</p>
+    <p>My React Portfolio Gallery page was compiling its JSX in the browser with Babel, a large script that blocked the first paint for about 4.5 seconds, so I compiled the JSX ahead of time and removed Babel from the page.
+      I also loaded the React scripts with <code>defer</code>, added a <code>preconnect</code> to the CDN and a meta description, which took Performance from 69 to 100.</p>
   </section>
 
   <section class="card">
-    <h2 style="margin-top:0">1. Before</h2>
-    <p>Performance score: <span class="score">100 / 100</span> · SEO: 90 (missing meta description)</p>
-    <figure>
-      <img src="before.webp" alt="PageSpeed Insights before: Performance 100, Accessibility 100, Best Practices 100, SEO 90" width="941" height="412" loading="lazy">
-      <figcaption>Lighthouse via PageSpeed Insights, mobile, 30 November 2026.</figcaption>
-    </figure>
-  </section>
-
-  <h2>2. Optimizations</h2>
-
-  <section class="card fix">
-    <h3>Optimization 1: Non-blocking JavaScript</h3>
-    <p>The script tag at the end of the page now has <code>defer</code>, so the browser never pauses drawing the page to run it.</p>
-    <pre><code>&lt;!-- before --&gt;
-&lt;script src="script.js"&gt;&lt;/script&gt;
-
-&lt;!-- after --&gt;
-&lt;script src="script.js" defer&gt;&lt;/script&gt;</code></pre>
-  </section>
-
-  <section class="card fix">
-    <h3>Optimization 2: WebP images with dimensions</h3>
-    <p>The screenshots on my report pages went from PNG to WebP: 80.7 KB → 15.5 KB and 80.0 KB → 15.8 KB.
-      Each image has <code>width</code>, <code>height</code> and <code>loading="lazy"</code>, so nothing jumps while it loads (CLS stays 0).</p>
-    <pre><code>&lt;!-- before --&gt;
-&lt;img src="before.png" alt="..."&gt;
-
-&lt;!-- after --&gt;
-&lt;img src="before.webp" alt="..." width="941" height="412" loading="lazy"&gt;</code></pre>
-  </section>
-
-  <section class="card fix">
-    <h3>Optimization 3: One cached stylesheet</h3>
-    <p>New homework pages share <code>assets/hw.css</code> (2.4 KB). The browser downloads it once and reuses it from cache on every other page,
-      instead of each page carrying its own copy of the same CSS.</p>
-    <pre><code>&lt;link rel="stylesheet" href="../assets/hw.css"&gt;</code></pre>
-  </section>
-
-  <section class="card fix">
-    <h3>Optimization 4: Meta description (SEO)</h3>
-    <p>Lighthouse's only warning was "Document does not have a meta description".</p>
-    <pre><code>&lt;meta name="description" content="Ankhaa's weekly Web Programming (K0126002) homework at Gachon University: HTML, CSS, JavaScript, APIs and React."&gt;</code></pre>
+    <h2 style="margin-top:0">1. Introduction</h2>
+    <p>Audited page: my own <a href="../week11-2/task-1.html">Portfolio Gallery</a> (<code>cidkagehon-hue.github.io/homework-site/week11-2/task-1.html</code>).
+      Tool: Lighthouse through PageSpeed Insights, mobile, Slow 4G. All screenshots are real captures from 30 November 2026.</p>
   </section>
 
   <section class="card">
-    <h2 style="margin-top:0">3. After</h2>
-    <p>Performance score: <span class="score">100 / 100</span> · SEO: <span class="score">100</span></p>
+    <h2 style="margin-top:0">2. Before</h2>
+    <p>Performance score: <span class="score bad">69 / 100</span></p>
     <figure>
-      <img src="after.webp" alt="PageSpeed Insights after: Performance 100, Accessibility 100, Best Practices 100, SEO 100" width="941" height="409" loading="lazy">
-      <figcaption>Scores after the optimizations.</figcaption>
+      <img src="perf-before-scores.webp" alt="PageSpeed Insights report from Nov 30 2026, 3:50 PM for week11-2/task-1.html: Performance 69, Accessibility 100, Best Practices 100, SEO 90" width="941" height="409" loading="lazy">
+      <figcaption>Report for my page before the changes (3:50 PM).</figcaption>
     </figure>
     <figure>
-      <img src="after-metrics.webp" alt="Metrics after: First Contentful Paint 0.8 s, Largest Contentful Paint 0.8 s, Total Blocking Time 0 ms, Cumulative Layout Shift 0, Speed Index 2.2 s" width="941" height="320" loading="lazy">
-      <figcaption>Metrics after: FCP 0.8 s, LCP 0.8 s, TBT 0 ms, CLS 0, Speed Index 2.2 s.</figcaption>
+      <img src="perf-before-metrics.webp" alt="Metrics before: First Contentful Paint 5.0 s, Largest Contentful Paint 5.0 s, Total Blocking Time 0 ms, Cumulative Layout Shift 0, Speed Index 5.0 s" width="941" height="314" loading="lazy">
+      <figcaption>Metrics before: FCP 5.0 s, LCP 5.0 s, Speed Index 5.0 s.</figcaption>
     </figure>
+    <figure>
+      <img src="perf-before-insights.webp" alt="Insights before: render-blocking requests with estimated savings of 4,460 ms, legacy JavaScript, network dependency tree, and reduce unused JavaScript with estimated savings of 318 KiB" width="898" height="487" loading="lazy">
+      <figcaption>The causes: render-blocking requests (4,460 ms) and 318 KiB of unused JavaScript, mostly Babel.</figcaption>
+    </figure>
+  </section>
+
+  <h2>3. Optimizations</h2>
+
+  <section class="card fix">
+    <h3>Optimization 1: Compile JSX ahead of time (remove Babel)</h3>
+    <p>Babel Standalone was downloaded and run on every visit just to translate my JSX. I compiled the JSX once into plain JavaScript (<code>task-1.js</code>) and deleted the Babel script. The readable source is kept in <a href="../week11-2/task-1.jsx">task-1.jsx</a>.</p>
+    <pre><code>&lt;!-- before: Babel compiles JSX in the visitor's browser --&gt;
+&lt;script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"&gt;&lt;/script&gt;
+&lt;script type="text/babel"&gt; function App() { return &lt;FilterBar ... /&gt;; } &lt;/script&gt;
+
+&lt;!-- after: already-compiled JavaScript --&gt;
+&lt;script src="task-1.js" defer&gt;&lt;/script&gt;
+// task-1.js: React.createElement(FilterBar, { ... })</code></pre>
+  </section>
+
+  <section class="card fix">
+    <h3>Optimization 2: Non-blocking scripts</h3>
+    <p>React and ReactDOM now load with <code>defer</code>, so the browser keeps building the page while they download, and my script runs after them in order.</p>
+    <pre><code>&lt;script src=".../react.production.min.js" defer&gt;&lt;/script&gt;
+&lt;script src=".../react-dom.production.min.js" defer&gt;&lt;/script&gt;
+&lt;script src="task-1.js" defer&gt;&lt;/script&gt;</code></pre>
+  </section>
+
+  <section class="card fix">
+    <h3>Optimization 3: Preconnect to the CDN and show content right away</h3>
+    <p><code>preconnect</code> opens the connection to unpkg.com early. The page also shows its heading in plain HTML immediately, instead of a blank "Loading React…" screen.</p>
+    <pre><code>&lt;link rel="preconnect" href="https://unpkg.com" crossorigin&gt;
+&lt;main id="root"&gt;&lt;h1&gt;Portfolio gallery&lt;/h1&gt;&lt;p&gt;Loading projects…&lt;/p&gt;&lt;/main&gt;</code></pre>
+  </section>
+
+  <section class="card fix">
+    <h3>Optimization 4: Meta description (SEO 90 → 100)</h3>
+    <pre><code>&lt;meta name="description" content="Ankhaa's React portfolio gallery: ProjectCard, ProjectList and FilterBar components built with props and state."&gt;</code></pre>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0">4. After</h2>
+    <p>Performance score: <span class="score good">100 / 100</span></p>
+    <figure>
+      <img src="perf-after-scores.webp" alt="PageSpeed Insights report from Nov 30 2026, 3:55 PM for week11-2/task-1.html: Performance 100, Accessibility 100, Best Practices 100, SEO 100" width="941" height="409" loading="lazy">
+      <figcaption>Report for the same page after the changes (3:55 PM).</figcaption>
+    </figure>
+    <figure>
+      <img src="perf-after-metrics.webp" alt="Metrics after: First Contentful Paint 0.8 s, Largest Contentful Paint 0.8 s, Total Blocking Time 0 ms, Cumulative Layout Shift 0, Speed Index 2.3 s" width="941" height="314" loading="lazy">
+      <figcaption>Metrics after: FCP 0.8 s, LCP 0.8 s, Speed Index 2.3 s.</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>Metric</th><th>Before</th><th>After</th></tr></thead>
+      <tbody>
+        <tr><td>Performance score</td><td>69</td><td>100</td></tr>
+        <tr><td>First Contentful Paint</td><td>5.0 s</td><td>0.8 s</td></tr>
+        <tr><td>Largest Contentful Paint</td><td>5.0 s</td><td>0.8 s</td></tr>
+        <tr><td>Speed Index</td><td>5.0 s</td><td>2.3 s</td></tr>
+        <tr><td>SEO</td><td>90</td><td>100</td></tr>
+      </tbody>
+    </table>
   </section>
 </main>
 </body>
