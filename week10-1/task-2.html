@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git Exercises E1–E3 · Week 10 Monday</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+pre{margin:8px 0 0;padding:12px 14px;overflow-x:auto;background:#0b1f1c;color:#d7f5ef;border-radius:8px;font:13px/1.7 ui-monospace,monospace}
+.card h2{margin-top:0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Git exercises E1–E3</h1>
+  <p class="sub">Week 9 Monday Git study guide (Week 10 on Cyber Campus) · repository: <a href="https://github.com/cidkagehon-hue/git-exercise">github.com/cidkagehon-hue/git-exercise</a></p>
+
+  <section class="card">
+    <h2>E1 · Create my first repository</h2>
+    <pre><code>$ mkdir git-exercise &amp;&amp; cd git-exercise
+$ git init
+$ echo "&lt;h1&gt;Git exercise&lt;/h1&gt;" &gt; index.html
+$ git status            # index.html is untracked
+$ git add index.html
+$ git commit -m "E1: first commit with index.html"
+$ git log --oneline</code></pre>
+    <p>Result: the first commit, <a href="https://github.com/cidkagehon-hue/git-exercise/commits/main">"E1: first commit with index.html"</a>.</p>
+  </section>
+
+  <section class="card">
+    <h2>E2 · Create a branch and merge it</h2>
+    <pre><code>$ git switch -c feature-about        # new branch
+$ (create about.html)
+$ git add about.html
+$ git commit -m "E2: add about page on a feature branch"
+$ git switch main                    # about.html disappears
+$ git merge feature-about            # about.html is back, now on main
+$ git branch -d feature-about</code></pre>
+    <p>Result: the work happened on <code>feature-about</code> and was merged into <code>main</code> through
+      <a href="https://github.com/cidkagehon-hue/git-exercise/pull/1">pull request #1</a>. The history shows both commits plus the merge commit.</p>
+  </section>
+
+  <section class="card">
+    <h2>E3 · Push the repo to GitHub</h2>
+    <pre><code># on github.com: New repository → git-exercise → no README → Create
+$ git remote add origin https://github.com/cidkagehon-hue/git-exercise.git
+$ git branch -M main
+$ git push -u origin main</code></pre>
+    <p>Result: <a href="https://github.com/cidkagehon-hue/git-exercise">the repository on GitHub</a> with all three commits.</p>
+  </section>
+
+  <section class="card">
+    <h2>Homework · webpro-w9</h2>
+    <p>Repository <a href="https://github.com/cidkagehon-hue/webpro-w9">webpro-w9</a> with my name and date, live at
+      <a href="https://cidkagehon-hue.github.io/webpro-w9/">cidkagehon-hue.github.io/webpro-w9</a>. Details on <a href="task-1.html">Task 1</a>.</p>
+  </section>
+</main>
+</body>
+</html>
