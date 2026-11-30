@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E2 Alt Text · Week 9 Monday</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.cols{grid-template-columns:1fr}}
+pre{margin:8px 0 0;padding:12px 14px;overflow-x:auto;background:#0b1f1c;color:#d7f5ef;border-radius:8px;font:13px/1.6 ui-monospace,monospace}
+.label-bad{color:var(--bad);font-weight:700}.label-good{color:var(--ok);font-weight:700}
+.imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.imgs figure{margin:0;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.imgs img,.imgs svg{display:block;width:100%;height:auto;border-radius:8px}
+figcaption code{font-size:.85rem;word-break:break-word}
+</style>
+</head>
+<body>
+<main>
+  <h1>Proper alt text</h1>
+  <p class="sub">Study guide E2: four images, four different alt text rules.</p>
+  <div class="imgs">
+    <figure>
+      <img src="campus.webp" width="600" height="350" alt="Illustration of a small building with a red roof in front of dark green hills">
+      <figcaption><strong>1. Content photo:</strong> describe what it shows.<br><code>alt="Illustration of a small building with a red roof…"</code></figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 300 40" aria-hidden="true" focusable="false"><path d="M0 20 Q 37 0 75 20 T 150 20 T 225 20 T 300 20" fill="none" stroke="#0f766e" stroke-width="4"/></svg>
+      <figcaption><strong>2. Decorative divider:</strong> hide it from screen readers.<br><code>alt=""</code> (for an &lt;img&gt;) or <code>aria-hidden="true"</code></figcaption>
+    </figure>
+    <figure>
+      <a href="../index.html"><svg viewBox="0 0 120 40" role="img" aria-label="Ankhaa's Homework Hub, home"><rect width="120" height="40" rx="8" fill="#0f766e"/><text x="60" y="26" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">HW HUB</text></svg></a>
+      <figcaption><strong>3. Logo link:</strong> say where the link goes, not "logo".<br><code>alt="Ankhaa's Homework Hub, home"</code></figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 220 120" role="img" aria-labelledby="chartTitle"><title id="chartTitle">Bar chart: homework pages per week. Week 6 has the most with 6, Week 7 the fewest with 1.</title>
+        <rect x="10" y="40" width="30" height="70" fill="#0f766e"/><rect x="55" y="100" width="30" height="10" fill="#0f766e"/><rect x="100" y="70" width="30" height="40" fill="#0f766e"/><rect x="145" y="55" width="30" height="55" fill="#0f766e"/>
+        <text x="25" y="118" font-size="9" text-anchor="middle" fill="currentColor">W6</text><text x="70" y="118" font-size="9" text-anchor="middle" fill="currentColor">W7</text><text x="115" y="118" font-size="9" text-anchor="middle" fill="currentColor">W8</text><text x="160" y="118" font-size="9" text-anchor="middle" fill="currentColor">W13</text></svg>
+      <figcaption><strong>4. Chart:</strong> give the key takeaway, not just "chart".<br><code>"Bar chart: … Week 6 has the most with 6, Week 7 the fewest with 1."</code></figcaption>
+    </figure>
+  </div>
+</main>
+
+</body>
+</html>

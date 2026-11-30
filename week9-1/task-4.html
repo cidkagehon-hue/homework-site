@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E3 Fix Accessibility Issues · Week 9 Monday</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.cols{grid-template-columns:1fr}}
+pre{margin:8px 0 0;padding:12px 14px;overflow-x:auto;background:#0b1f1c;color:#d7f5ef;border-radius:8px;font:13px/1.6 ui-monospace,monospace}
+.label-bad{color:var(--bad);font-weight:700}.label-good{color:var(--ok);font-weight:700}
+.err-good{color:var(--bad);font-size:.9rem}
+.icon-btn{padding:8px 12px}
+input{width:100%}
+</style>
+</head>
+<body>
+<main>
+  <h1>Fix the accessibility issues</h1>
+  <p class="sub">Study guide E3: a search box with four problems. I fixed all four.</p>
+  <div class="cols">
+    <section class="card">
+      <p class="label-bad">Before</p>
+      <pre><code>&lt;input type="text" placeholder="Search"&gt;
+&lt;button&gt;🔍&lt;/button&gt;
+&lt;p style="color:red"&gt;Please enter a word&lt;/p&gt;
+&lt;a href="/"&gt;&lt;img src="logo.png" alt="image"&gt;&lt;/a&gt;</code></pre>
+      <ol>
+        <li>The icon button has no accessible name.</li>
+        <li>The input has no &lt;label&gt;.</li>
+        <li>The error uses color alone.</li>
+        <li>The image link has generic alt text.</li>
+      </ol>
+    </section>
+    <section class="card">
+      <p class="label-good">After (working below)</p>
+      <form id="searchForm" novalidate>
+        <label for="q">Search homework</label>
+        <div class="row" style="flex-wrap:nowrap">
+          <input id="q" type="search" aria-describedby="q-err">
+          <button class="icon-btn" type="submit" aria-label="Search">🔍</button>
+        </div>
+        <p id="q-err" class="err-good" role="alert"></p>
+      </form>
+      <a href="../index.html"><svg viewBox="0 0 120 32" width="120" height="32" role="img" aria-label="Homework Hub home page"><rect width="120" height="32" rx="6" fill="#0f766e"/><text x="60" y="21" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">HW HUB</text></svg></a>
+      <ol>
+        <li><code>aria-label="Search"</code> on the icon button.</li>
+        <li>A visible <code>&lt;label for="q"&gt;</code>.</li>
+        <li>The error starts with "Error:" and is linked with <code>aria-describedby</code>.</li>
+        <li>The logo says where it goes: "Homework Hub home page".</li>
+      </ol>
+    </section>
+  </div>
+</main>
+<script>
+  document.getElementById('searchForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = document.getElementById('q');
+    const err = document.getElementById('q-err');
+    if (!q.value.trim()) { err.textContent = 'Error: please enter a word to search.'; q.setAttribute('aria-invalid', 'true'); q.focus(); }
+    else { err.textContent = ''; q.removeAttribute('aria-invalid'); err.textContent = ''; q.value = ''; }
+  });</script>
+</body>
+</html>
