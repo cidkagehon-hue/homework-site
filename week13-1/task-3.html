@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course Feedback Form · Week 13 Monday (Video Lecture)</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+.field{margin-bottom:14px}
+.field>label,.field legend{display:block;margin-bottom:5px;font-weight:600}
+.field input[type=text],.field input[type=email],.field textarea{width:100%}
+.field textarea{min-height:90px;resize:vertical}
+fieldset.field{border:0;padding:0;margin:0 0 14px}
+.opts{display:flex;gap:14px;flex-wrap:wrap}
+.opts label{font-weight:400;display:flex;gap:6px;align-items:center}
+[aria-invalid="true"]{border-color:var(--bad)!important}
+.msg{margin:4px 0 0;font-size:.85rem;color:var(--bad)}
+.count{font-size:.85rem;color:var(--mut)}
+.count.low{color:var(--bad);font-weight:700}
+.thanks{border-left:4px solid var(--ok)}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+</head>
+<body>
+<main id="root"><p class="muted">Loading React…</p></main>
+<script type="text/babel">
+
+const { useState } = React;
+const TOPICS = ['HTML', 'CSS', 'JavaScript', 'Git', 'React'];
+const RATINGS = [{ v: '5', label: '⭐⭐⭐⭐⭐' }, { v: '4', label: '⭐⭐⭐⭐' }, { v: '3', label: '⭐⭐⭐' }];
+const MAX = 300;
+const START = { name: '', studentId: '', rating: '', topics: [], comments: '' };
+
+function App() {
+  const [form, setForm] = useState(START);
+  const [touched, setTouched] = useState({});
+  const [thanks, setThanks] = useState('');
+
+  const errors = {};
+  if (!form.name.trim()) errors.name = 'Student name is required.';
+  if (!/^\d{8,9}$/.test(form.studentId)) errors.studentId = 'Student ID must be 8 or 9 digits.';
+  if (!form.rating) errors.rating = 'Choose a rating.';
+
+  // Bonus: submit stays disabled until all required fields are filled
+  const requiredEmpty = !form.name.trim() || !form.studentId || !form.rating;
+
+  const set = (k, v) => { setForm((p) => ({ ...p, [k]: v })); setThanks(''); };
+  const blur = (k) => setTouched((t) => ({ ...t, [k]: true }));
+  const show = (k) => touched[k] && errors[k];
+  const toggleTopic = (t) => set('topics', form.topics.includes(t) ? form.topics.filter((x) => x !== t) : [...form.topics, t]);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    setTouched({ name: true, studentId: true, rating: true });
+    if (Object.keys(errors).length) return;
+    setThanks(form.name.trim());
+    setForm(START);
+    setTouched({});
+  }
+
+  return (
+    <>
+      <h1>Course feedback</h1>
+      <p className="sub">Video lecture practice challenge · fields marked * are required.</p>
+      <form className="card" onSubmit={handleSubmit} noValidate>
+        <div className="field"><label htmlFor="f-name">Student name *</label>
+          <input id="f-name" type="text" value={form.name} onChange={(e) => set('name', e.target.value)} onBlur={() => blur('name')} aria-invalid={!!show('name')} />
+          {show('name') && <p className="msg">{errors.name}</p>}</div>
+
+        <div className="field"><label htmlFor="f-id">Student ID *</label>
+          <input id="f-id" type="text" inputMode="numeric" maxLength={9} placeholder="202637470" value={form.studentId}
+            onChange={(e) => set('studentId', e.target.value.replace(/\D/g, ''))} onBlur={() => blur('studentId')} aria-invalid={!!show('studentId')} />
+          {show('studentId') && <p className="msg">{errors.studentId}</p>}</div>
+
+        <fieldset className="field" aria-invalid={!!show('rating')}>
+          <legend>Rating *</legend>
+          <div className="opts">
+            {RATINGS.map((r) => (
+              <label key={r.v}><input type="radio" name="rating" value={r.v} checked={form.rating === r.v}
+                onChange={(e) => { set('rating', e.target.value); blur('rating'); }} /> <span aria-label={r.v + ' stars'}>{r.label}</span></label>
+            ))}
+          </div>
+          {show('rating') && <p className="msg">{errors.rating}</p>}
+        </fieldset>
+
+        <fieldset className="field">
+          <legend>Topics covered well</legend>
+          <div className="opts">
+            {TOPICS.map((t) => <label key={t}><input type="checkbox" checked={form.topics.includes(t)} onChange={() => toggleTopic(t)} /> {t}</label>)}
+          </div>
+        </fieldset>
+
+        <div className="field"><label htmlFor="f-com">Comments</label>
+          <textarea id="f-com" value={form.comments} onChange={(e) => set('comments', e.target.value.slice(0, MAX))} />
+          <p className={MAX - form.comments.length < 30 ? 'count low' : 'count'}>{form.comments.length} / {MAX}</p></div>
+
+        <button type="submit" disabled={requiredEmpty}>Submit feedback</button>
+      </form>
+      {thanks && <p className="card thanks" role="status">Thank you, {thanks}! Your feedback was received.</p>}
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
