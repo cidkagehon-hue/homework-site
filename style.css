@@ -331,3 +331,30 @@ a:focus-visible, button:focus-visible { outline-color: var(--gold); }
 .pb-text{color:#fde7b0}
 .pb-go{font-weight:700;color:#f2c14e}
 @media(prefers-reduced-motion:reduce){.portfolio-banner:hover{transform:none}}
+
+/* Cozy room wallpaper; the content sits on a solid panel so it stays readable */
+html { background: #3a1014; }
+body { min-height: 100vh; background: #3a1014 url("assets/cozy-room.svg") center bottom / cover no-repeat fixed; }
+main {
+  margin: 28px auto 20px;
+  padding: 18px 28px 40px;
+  background: rgba(255, 250, 240, .96);
+  border: 2px solid rgba(212, 160, 23, .6);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+}
+footer {
+  max-width: 1000px;
+  margin: 0 auto 32px;
+  background: rgba(255, 250, 240, .94);
+  border: 2px solid rgba(212, 160, 23, .6);
+  border-radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  main   { background: rgba(11, 31, 23, .95); }
+  footer { background: rgba(11, 31, 23, .94); }
+}
+@media (max-width: 1040px) {
+  main   { margin: 16px 10px; padding: 14px 16px 32px; }
+  footer { margin: 0 10px 20px; }
+}
