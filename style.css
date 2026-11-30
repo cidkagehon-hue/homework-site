@@ -319,3 +319,6 @@ a:focus-visible, button:focus-visible { outline-color: var(--gold); }
 @media (prefers-reduced-motion: reduce) {
   header::before, header::after { animation: none; }
 }
+
+/* Week numbers: clear digits (the festive font uses old-style figures) */
+.week-name{font-family:"Nunito",system-ui,sans-serif;font-weight:800;letter-spacing:0}
