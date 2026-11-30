@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E1 Optimize a Practice Page · Week 9 Friday</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.cols{grid-template-columns:1fr}}
+pre{margin:8px 0 0;padding:12px 14px;overflow-x:auto;background:#0b1f1c;color:#d7f5ef;border-radius:8px;font:13px/1.6 ui-monospace,monospace}
+.label-bad{color:var(--bad);font-weight:700}.label-good{color:var(--ok);font-weight:700}
+.demo img{display:block;width:100%;height:auto;border-radius:10px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Optimizing the practice page</h1>
+  <p class="sub">Study guide E1: the given practice page had three problems. This page is the fixed version.</p>
+  <div class="cols">
+    <section class="card">
+      <p class="label-bad">Problems in the original</p>
+      <ol>
+        <li>A render-blocking <code>&lt;script&gt;</code> in the <code>&lt;head&gt;</code>.</li>
+        <li>A large image with no <code>width</code>/<code>height</code> and no lazy loading, so the layout jumps (CLS).</li>
+        <li>An uncompressed image format.</li>
+      </ol>
+      <p><strong>Worst metric:</strong> Largest Contentful Paint, caused by the big image and the blocking script.</p>
+    </section>
+    <section class="card">
+      <p class="label-good">Fixes</p>
+      <pre><code>&lt;!-- 1: script moved to the end, with defer --&gt;
+&lt;script src="app.js" defer&gt;&lt;/script&gt;
+
+&lt;!-- 2 + 3: WebP, fixed size, lazy --&gt;
+&lt;img src="campus.webp" width="1200" height="700"
+     alt="..." loading="lazy" decoding="async"&gt;</code></pre>
+    </section>
+  </div>
+  <section class="card demo">
+    <h2 style="margin-top:0">Optimized image</h2>
+    <img src="campus.webp" width="1200" height="700" alt="Illustration of a small building with a red roof in front of green hills" loading="lazy" decoding="async">
+  </section>
+</main>
+
+</body>
+</html>

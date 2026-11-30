@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E2 Image to WebP · Week 9 Friday</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.cols{grid-template-columns:1fr}}
+pre{margin:8px 0 0;padding:12px 14px;overflow-x:auto;background:#0b1f1c;color:#d7f5ef;border-radius:8px;font:13px/1.6 ui-monospace,monospace}
+.label-bad{color:var(--bad);font-weight:700}.label-good{color:var(--ok);font-weight:700}
+.demo img{display:block;width:100%;height:auto;border-radius:10px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Converting an image to WebP</h1>
+  <p class="sub">Study guide E2: the same image in two formats, served with &lt;picture&gt; so old browsers still get PNG.</p>
+  <section class="card demo">
+    <picture>
+      <source srcset="campus.webp" type="image/webp">
+      <img src="campus.png" width="1200" height="700" alt="Illustration of a small building with a red roof in front of green hills" loading="lazy">
+    </picture>
+  </section>
+  <section class="card">
+    <table>
+      <thead><tr><th>File</th><th>Size</th></tr></thead>
+      <tbody>
+        <tr><td>campus.png</td><td id="pngSize">9.0 KB</td></tr>
+        <tr><td>campus.webp (quality 75)</td><td id="webpSize">4.8 KB</td></tr>
+        <tr><td><strong>Saved</strong></td><td><strong>47%</strong></td></tr>
+      </tbody>
+    </table>
+    <pre><code>&lt;picture&gt;
+  &lt;source srcset="campus.webp" type="image/webp"&gt;
+  &lt;img src="campus.png" width="1200" height="700" alt="..." loading="lazy"&gt;
+&lt;/picture&gt;</code></pre>
+  </section>
+</main>
+
+</body>
+</html>
