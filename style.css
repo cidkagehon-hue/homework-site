@@ -332,9 +332,9 @@ a:focus-visible, button:focus-visible { outline-color: var(--gold); }
 .pb-go{font-weight:700;color:#f2c14e}
 @media(prefers-reduced-motion:reduce){.portfolio-banner:hover{transform:none}}
 
-/* Cozy room wallpaper; the content sits on a solid panel so it stays readable */
-html { background: #3a1014; }
-body { min-height: 100vh; background: #3a1014 url("assets/cozy-room.svg") center bottom / cover no-repeat fixed; }
+/* Animated Christmas scene (assets/xmas-scene.js); the content sits on a solid panel so it stays readable */
+html { background: #3f6fa3; }
+body { min-height: 100vh; background: linear-gradient(#173459, #3f6fa3 60%, #dbe7f3) fixed; }
 main {
   margin: 28px auto 20px;
   padding: 18px 28px 40px;
