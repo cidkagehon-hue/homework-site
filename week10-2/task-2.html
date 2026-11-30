@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deployment Exercises E1–E3 · Week 10 Friday</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+pre{margin:8px 0 0;padding:12px 14px;overflow-x:auto;background:#0b1f1c;color:#d7f5ef;border-radius:8px;font:13px/1.7 ui-monospace,monospace}
+.card h2{margin-top:0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Deployment exercises E1–E3</h1>
+  <p class="sub">Week 9 Friday GitHub Pages study guide (Week 10 on Cyber Campus)</p>
+
+  <section class="card">
+    <h2>E1 · Enable GitHub Pages for webpro-w9</h2>
+    <p>Settings → Pages → Deploy from a branch → <code>main</code> → <code>/ (root)</code> → Save.</p>
+    <p>My URL: <a href="https://cidkagehon-hue.github.io/webpro-w9/">https://cidkagehon-hue.github.io/webpro-w9/</a></p>
+  </section>
+
+  <section class="card">
+    <h2>E2 · Find and understand a 404 page</h2>
+    <p>Before adding my own page, <code>/webpro-w9/this-does-not-exist.html</code> showed GitHub's generic 404. It is not a good experience: it has no link back to my site and doesn't look like my site.
+      GitHub Pages serves <code>404.html</code> automatically if the repo has one.</p>
+  </section>
+
+  <section class="card">
+    <h2>E3 · Create a custom 404 page</h2>
+    <pre><code>$ (create 404.html with a "Back to home" link)
+$ git add 404.html
+$ git commit -m "Add custom 404 page"
+$ git push</code></pre>
+    <p>Try it: <a href="https://cidkagehon-hue.github.io/webpro-w9/this-does-not-exist.html">a missing page on webpro-w9</a>. I added the same kind of page to my
+      <a href="https://cidkagehon-hue.github.io/homework-site/nothing-here.html">homework hub</a> and my <a href="https://cidkagehon-hue.github.io/webpro-book-search/missing">book search</a>.</p>
+  </section>
+
+  <section class="card">
+    <h2>Homework · Deploy the Book Search App</h2>
+    <p>Live: <a href="https://cidkagehon-hue.github.io/webpro-book-search/">cidkagehon-hue.github.io/webpro-book-search</a> · details on <a href="task-1.html">Task 1</a>.</p>
+  </section>
+
+  <section class="card">
+    <h2>My personal page</h2>
+    <p>Everything I learned this semester also lives on my portfolio, deployed with GitHub Pages:
+      <a href="https://cidkagehon-hue.github.io/portfolio/">cidkagehon-hue.github.io/portfolio</a>
+      (<a href="https://github.com/cidkagehon-hue/portfolio">repository</a>).</p>
+  </section>
+</main>
+</body>
+</html>
