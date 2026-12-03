@@ -13,7 +13,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=2">
 </head>
 
 <body>
@@ -271,7 +271,7 @@
             <div class="section-kicker">06 / IMPLEMENTATION</div>
             <div class="section-heading">
                 <h2>A realistic stack.<br>Clear responsibilities.</h2>
-                <p>The proposed architecture separates the browser interface, server-side logic, and persistent data.
+                <p>Everything runs in the browser: the interface, two live external APIs for market data, and localStorage to keep your records.
                 </p>
             </div>
             <div class="stack-grid">
@@ -285,12 +285,12 @@
                     </ul>
                 </article>
                 <div class="stack-arrow">→</div>
-                <article class="stack-card"><span class="stack-label">02 / BACKEND</span>
+                <article class="stack-card"><span class="stack-label">02 / EXTERNAL APIS</span>
                     <div class="stack-icon">⌘</div>
-                    <h3>What processes</h3>
+                    <h3>What it fetches</h3>
                     <ul>
-                        <li><b>Node.js</b><span>JavaScript runtime</span></li>
-                        <li><b>Express.js</b><span>Routes & API logic</span></li>
+                        <li><b>ExchangeRate-API</b><span>open.er-api.com/v6/ · live KRW rates</span></li>
+                        <li><b>CoinGecko</b><span>api.coingecko.com/api/v3/ · crypto prices</span></li>
                     </ul>
                 </article>
                 <div class="stack-arrow">→</div>
@@ -298,8 +298,8 @@
                     <div class="stack-icon">▤</div>
                     <h3>What persists</h3>
                     <ul>
-                        <li><b>SQLite</b><span>Users, transactions & budgets</span></li>
-                        <li><b>SQL</b><span>Queries & relationships</span></li>
+                        <li><b>localStorage</b><span>Transactions, budgets & goals</span></li>
+                        <li><b>Sample data</b><span>Fictional November records</span></li>
                     </ul>
                 </article>
             </div>
@@ -309,10 +309,10 @@
                 <div class="flow-row">
                     <div><small>USER</small><b>Pages & forms</b></div><i>→</i>
                     <div><small>FRONTEND</small><b>HTML · CSS · JS</b></div><i>→</i>
-                    <div><small>BACKEND API</small><b>Express routes</b></div><i>→</i>
-                    <div><small>DATABASE</small><b>SQLite records</b></div>
+                    <div><small>EXTERNAL APIS</small><b>fetch() · async/await</b></div><i>→</i>
+                    <div><small>STORAGE</small><b>localStorage</b></div>
                 </div>
-                <p>Example entities: <code>USERS</code> · <code>TRANSACTIONS</code> · <code>BUDGETS</code></p>
+                <p>Stored records: <code>transactions</code> · <code>budgets</code> · <code>goals</code> · APIs need no key, so nothing secret is in the code.</p>
             </div>
         </section>
         <section class="trust section">
@@ -323,19 +323,19 @@
             </div>
             <div class="trust-grid">
                 <article><span class="trust-icon">⌑</span>
-                    <h3>Account security</h3>
+                    <h3>Account safety</h3>
                     <ul>
-                        <li>Hash passwords with bcrypt</li>
-                        <li>Use sessions or secure tokens</li>
-                        <li>Protect authenticated routes</li>
+                        <li>No real bank connection</li>
+                        <li>Data stays in your own browser</li>
+                        <li>Free APIs with no keys to leak</li>
                     </ul>
                 </article>
                 <article><span class="trust-icon">◈</span>
                     <h3>Data protection</h3>
                     <ul>
-                        <li>Validate input on the server</li>
-                        <li>Use parameterized SQL queries</li>
-                        <li>Tie every record to its owner</li>
+                        <li>Validate every form input</li>
+                        <li>Handle API errors with clear messages</li>
+                        <li>Only label numbers "live" when they are</li>
                     </ul>
                 </article>
                 <article><span class="trust-icon">✓</span>
@@ -378,9 +378,9 @@
                 </article>
                 <article><span>04</span>
                     <div>
-                        <h3>Build backend</h3>
-                        <p>API routes, database, and authentication.</p>
-                    </div><small>MAKE DATA PERSIST</small>
+                        <h3>Connect APIs</h3>
+                        <p>Live exchange rates and crypto prices with fetch(), saved data in localStorage.</p>
+                    </div><small>MAKE IT LIVE</small>
                 </article>
                 <article><span>05</span>
                     <div>
@@ -389,7 +389,7 @@
                     </div><small>VERIFY THE RESULT</small>
                 </article>
             </div>
-            <div class="goal-banner"><span>PROJECT GOAL</span><strong>A working full-stack prototype with a clear user
+            <div class="goal-banner"><span>PROJECT GOAL</span><strong>A working browser app with live data and a clear user
                     journey.</strong></div>
         </section>
         <section class="walkthrough section">
@@ -425,7 +425,7 @@
             <div class="section-kicker">10 / THE TEAM</div>
             <div class="section-heading">
                 <h2>Built as a team.<br>Presented together.</h2>
-                <p>FINORA brings frontend development, backend APIs, database design, and practical user experience into
+                <p>FINORA brings frontend development, external APIs, browser storage, and practical user experience into
                     one project.</p>
             </div>
             <div class="team-grid">
@@ -472,7 +472,7 @@
         </div>
         <div class="pres-progress"><i id="presProgress"></i></div>
     </div>
-    <script src="app.js"></script>
+    <script src="app.js?v=2"></script>
 </body>
 
 </html>

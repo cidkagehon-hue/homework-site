@@ -4,8 +4,8 @@ let txFilters = { query: '', category: 'ALL', type: 'ALL' };
 
 const PAGE_META = {
   dashboard: {
-    eyebrow: 'MONDAY, NOVEMBER 02, 2026',
-    subtitle: 'Here is your financial picture for November.'
+    eyebrow: 'SAMPLE DATA · NOVEMBER 2026',
+    subtitle: 'Here is your sample financial picture for November.'
   },
   transactions: {
     eyebrow: 'MONEY MANAGEMENT',
@@ -57,7 +57,9 @@ function updateUserUI() {
   document.getElementById('user-initials').textContent = initials || 'MP';
 
   if (currentPage === 'dashboard') {
-    document.getElementById('page-title').textContent = `Good morning, ${firstName}`;
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+    document.getElementById('page-title').textContent = `${greeting}, ${firstName}`;
   }
 }
 
@@ -502,12 +504,14 @@ async function injectLiveRates() {
   const banner = document.createElement('div');
   banner.id = 'fx-banner';
   banner.className = 'quick-strip';
-  banner.innerHTML = `<span class="muted small">🌐 Fetching live KRW exchange rates...</span>`;
+  banner.innerHTML = `<span class="muted small">🌐 Loading live KRW exchange rates…</span>`;
   container.insertBefore(banner, container.children[1] || null);
 
   try {
     const res = await fetch('https://open.er-api.com/v6/latest/KRW');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
+    if (!data.rates || !data.rates.USD) throw new Error('No rates');
     const usd = (1000000 * data.rates.USD).toFixed(2);
     const eur = (1000000 * data.rates.EUR).toFixed(2);
     const mnt = Math.round(1000000 * data.rates.MNT).toLocaleString();
@@ -519,7 +523,7 @@ async function injectLiveRates() {
       <span class="muted small" style="margin-left:auto;">API: open.er-api.com</span>
     `;
   } catch (err) {
-    banner.innerHTML = `<span class="muted small">🌐 Offline mode — KRW exchange rates cached locally.</span>`;
+    banner.innerHTML = `<span class="muted small">🌐 Couldn't reach the exchange-rate service right now. Try again later.</span>`;
   }
 }
 

@@ -77,7 +77,7 @@ function renderDashboardPage(container, state, summary) {
             <h2>Income vs expenses</h2>
             <span class="panel-sub">Monthly cash flow · last 6 months</span>
           </div>
-          <span class="badge badge-income">Live Sync</span>
+          <span class="badge badge-income">Sample data</span>
         </div>
         <div class="chart-wrap">
           <canvas id="cashflow-canvas"></canvas>
@@ -597,7 +597,7 @@ function renderGoalsPage(container, state) {
     const remaining = Math.max(0, g.target - g.saved);
     const isDone = remaining === 0;
 
-    const today = new Date('2026-12-03');
+    const today = new Date();
     const due = new Date(g.deadline);
     const monthsLeft = Math.max(1, Math.ceil((due - today) / (1000 * 60 * 60 * 24 * 30)));
     const monthlyPace = Math.ceil(remaining / monthsLeft);
@@ -1002,7 +1002,7 @@ function renderWealthPage(container, state, summary) {
       <div class="panel-header" style="align-items:center;flex-wrap:wrap;gap:12px;">
         <div>
           <h2>Global Market &amp; Economic Pulse</h2>
-          <span class="panel-sub">Live API ticker &amp; latest market headlines across Banking, S&amp;P 500, and Crypto</span>
+          <span class="panel-sub">Live exchange rates &amp; crypto prices, plus trusted places to read market news</span>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;" id="news-filter-tabs">
           <button class="chip-btn active" data-news-topic="all" style="border-color:var(--emerald-bright);color:var(--emerald-bright);">All Markets</button>
@@ -1151,189 +1151,98 @@ function renderWealthPage(container, state, summary) {
     const newsGrid = document.getElementById('market-news-grid');
     if (!tickerEl || !newsGrid) return;
 
+    // Only crypto prices (CoinGecko) and exchange rates (ExchangeRate-API) come from live APIs.
+    // Stock indices and the BOK base rate have no free keyless API, so they are reference values and labelled that way.
     const livePulse = {
-      crypto: {
-        btcUsd: '$94,250',
-        btcKrw: '₩131,950,000',
-        ethUsd: '$3,280',
-        dogeUsd: '$0.385',
-        source: 'CoinGecko API'
-      },
-      bank: {
-        usdKrw: '₩1,398.50',
-        eurKrw: '₩1,472.10',
-        jpyKrw: '₩9.18',
-        bokRate: '3.00% Base Rate',
-        source: 'Open ExchangeRates & BOK API'
-      },
-      sp500: {
-        sp500: '6,048.20 (+0.64%)',
-        nasdaq: '19,480.50 (+0.92%)',
-        kospi: '2,512.40 (+0.38%)',
-        source: 'Global Index Feed API'
-      }
+      crypto: { live: false, btcUsd: '—', btcKrw: '—', ethUsd: '—', dogeUsd: '—', source: 'CoinGecko API' },
+      bank: { live: false, usdKrw: '—', eurKrw: '—', jpyKrw: '—', source: 'ExchangeRate-API (open.er-api.com)' },
+      reference: { bokRate: '3.00% base rate', sp500: '≈6,000', nasdaq: '≈19,500', kospi: '≈2,500' }
     };
 
     try {
       const priceRes = await fetch(
         'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,dogecoin&vs_currencies=usd,krw'
       );
+      if (!priceRes.ok) throw new Error('HTTP ' + priceRes.status);
       const prices = await priceRes.json();
-      if (prices.bitcoin) {
+      if (prices.bitcoin && prices.ethereum && prices.dogecoin) {
         livePulse.crypto.btcUsd = '$' + prices.bitcoin.usd.toLocaleString();
         livePulse.crypto.btcKrw = '₩' + prices.bitcoin.krw.toLocaleString();
         livePulse.crypto.ethUsd = '$' + prices.ethereum.usd.toLocaleString();
         livePulse.crypto.dogeUsd = '$' + prices.dogecoin.usd.toFixed(3);
+        livePulse.crypto.live = true;
       }
     } catch (e) {}
 
     try {
       const fxRes = await fetch('https://open.er-api.com/v6/latest/USD');
+      if (!fxRes.ok) throw new Error('HTTP ' + fxRes.status);
       const fxData = await fxRes.json();
       if (fxData && fxData.rates && fxData.rates.KRW) {
         const usdToKrw = fxData.rates.KRW;
-        const eurToKrw = usdToKrw / fxData.rates.EUR;
-        const jpyToKrw = usdToKrw / fxData.rates.JPY;
         livePulse.bank.usdKrw = '₩' + usdToKrw.toFixed(2);
-        livePulse.bank.eurKrw = '₩' + eurToKrw.toFixed(2);
-        livePulse.bank.jpyKrw = '₩' + jpyToKrw.toFixed(2);
+        livePulse.bank.eurKrw = '₩' + (usdToKrw / fxData.rates.EUR).toFixed(2);
+        livePulse.bank.jpyKrw = '₩' + (usdToKrw / fxData.rates.JPY).toFixed(2);
+        livePulse.bank.live = true;
       }
     } catch (e) {}
+
+    const status = (ok, source) => ok
+      ? `<span class="muted small" style="margin-left:auto;">Live via ${source}</span>`
+      : `<span class="muted small" style="margin-left:auto;">Couldn't reach ${source} right now. Try again later.</span>`;
 
     function updateTickerBanner(topic = 'all') {
       if (topic === 'bank') {
         tickerEl.innerHTML = `
-          <span style="font-size:12px;font-weight:700;color:#4f9cf9;">🏦 LIVE BANKING &amp; FX API:</span>
+          <span style="font-size:12px;font-weight:700;color:#4f9cf9;">🏦 EXCHANGE RATES${livePulse.bank.live ? ' · LIVE' : ''}:</span>
           <span class="small"><strong>USD/KRW</strong> ${livePulse.bank.usdKrw}</span>
           <span class="small">· <strong>EUR/KRW</strong> ${livePulse.bank.eurKrw}</span>
           <span class="small">· <strong>JPY/KRW</strong> ${livePulse.bank.jpyKrw}</span>
-          <span class="small">· <strong>BOK</strong> ${livePulse.bank.bokRate}</span>
-          <span class="muted small" style="margin-left:auto;">Live via ${livePulse.bank.source}</span>
+          <span class="small muted">· BOK ${livePulse.reference.bokRate} (reference, not live)</span>
+          ${status(livePulse.bank.live, livePulse.bank.source)}
         `;
       } else if (topic === 'sp500') {
         tickerEl.innerHTML = `
-          <span style="font-size:12px;font-weight:700;color:var(--emerald-bright);">📈 LIVE S&amp;P 500 &amp; INDEX API:</span>
-          <span class="small"><strong>S&amp;P 500</strong> ${livePulse.sp500.sp500}</span>
-          <span class="small">· <strong>NASDAQ</strong> ${livePulse.sp500.nasdaq}</span>
-          <span class="small">· <strong>KOSPI</strong> ${livePulse.sp500.kospi}</span>
-          <span class="muted small" style="margin-left:auto;">Live via ${livePulse.sp500.source}</span>
+          <span style="font-size:12px;font-weight:700;color:var(--emerald-bright);">📈 STOCK INDICES · REFERENCE VALUES:</span>
+          <span class="small"><strong>S&amp;P 500</strong> ${livePulse.reference.sp500}</span>
+          <span class="small">· <strong>NASDAQ</strong> ${livePulse.reference.nasdaq}</span>
+          <span class="small">· <strong>KOSPI</strong> ${livePulse.reference.kospi}</span>
+          <span class="muted small" style="margin-left:auto;">Approximate, not live. Check the links below for today's values.</span>
         `;
       } else if (topic === 'crypto') {
         tickerEl.innerHTML = `
-          <span style="font-size:12px;font-weight:700;color:#f59e0b;">🚀 LIVE CRYPTO API:</span>
+          <span style="font-size:12px;font-weight:700;color:#f59e0b;">🚀 CRYPTO PRICES${livePulse.crypto.live ? ' · LIVE' : ''}:</span>
           <span class="small"><strong>BTC</strong> ${livePulse.crypto.btcUsd} (${livePulse.crypto.btcKrw})</span>
           <span class="small">· <strong>ETH</strong> ${livePulse.crypto.ethUsd}</span>
           <span class="small">· <strong>DOGE</strong> ${livePulse.crypto.dogeUsd}</span>
-          <span class="muted small" style="margin-left:auto;">Live via ${livePulse.crypto.source}</span>
+          ${status(livePulse.crypto.live, livePulse.crypto.source)}
         `;
       } else {
+        const anyLive = livePulse.bank.live || livePulse.crypto.live;
         tickerEl.innerHTML = `
-          <span style="font-size:12px;font-weight:700;color:var(--emerald-bright);">🌐 ALL MARKETS LIVE API:</span>
+          <span style="font-size:12px;font-weight:700;color:var(--emerald-bright);">🌐 MARKETS${anyLive ? ' · LIVE' : ''}:</span>
           <span class="small"><strong>USD/KRW</strong> ${livePulse.bank.usdKrw}</span>
-          <span class="small">· <strong>S&amp;P 500</strong> ${livePulse.sp500.sp500}</span>
           <span class="small">· <strong>BTC</strong> ${livePulse.crypto.btcUsd}</span>
-          <span class="muted small" style="margin-left:auto;">Multi-API Live Sync</span>
+          <span class="small muted">· S&amp;P 500 ${livePulse.reference.sp500} (reference)</span>
+          <span class="muted small" style="margin-left:auto;">${anyLive ? 'Live via ExchangeRate-API &amp; CoinGecko' : "Couldn't reach the market APIs right now."}</span>
         `;
       }
     }
 
+    // Trusted places to read real market news (official sites and data pages, no made-up headlines)
     const articles = [
-      {
-        topic: 'bank',
-        badge: '🏦 BANKING & RATES',
-        color: '#4f9cf9',
-        title: 'Bank of Korea Signals Steady December Policy as Student Youth Savings Accounts Offer 3.5%–4.0% APY',
-        link: 'https://www.bok.or.kr/eng/main/main.do',
-        pubDate: '2026-12-03'
-      },
-      {
-        topic: 'bank',
-        badge: '🏦 BANKING & RATES',
-        color: '#4f9cf9',
-        title: 'Korean Commercial Banks Expand Zero-Fee Student Checking & Automatic Spare-Change Savings',
-        link: 'https://www.fss.or.kr/eng/main/main.do',
-        pubDate: '2026-12-02'
-      },
-      {
-        topic: 'bank',
-        badge: '🏦 BANKING & RATES',
-        color: '#4f9cf9',
-        title: 'USD/KRW Volatility Prompts Savers to Diversify Between KRW Term Deposits and Global Assets',
-        link: 'https://www.bloomberg.com/markets/currencies',
-        pubDate: '2026-12-01'
-      },
-      {
-        topic: 'bank',
-        badge: '🏦 BANKING & RATES',
-        color: '#4f9cf9',
-        title: 'How Monthly Compound Interest Protects Emergency Funds Against Year-End Consumer Inflation',
-        link: 'https://www.investopedia.com/terms/c/compoundinterest.asp',
-        pubDate: '2026-11-29'
-      },
-      {
-        topic: 'sp500',
-        badge: '📈 S&P 500',
-        color: '#19d396',
-        title: 'S&P 500 Holds Near Record Highs in Early December on Strong Tech & AI Infrastructure Guidance',
-        link: 'https://finance.yahoo.com/quote/%5EGSPC/',
-        pubDate: '2026-12-03'
-      },
-      {
-        topic: 'sp500',
-        badge: '📈 S&P 500',
-        color: '#19d396',
-        title: 'Why Automatic Monthly Dollar-Cost Averaging Beats Market Timing Over 10-Year Horizons',
-        link: 'https://www.spglobal.com/spdji/en/indices/equity/sp-500/',
-        pubDate: '2026-12-02'
-      },
-      {
-        topic: 'sp500',
-        badge: '📈 S&P 500',
-        color: '#19d396',
-        title: 'Korean Retail Investors Increase Allocations to US S&P 500 Index ETFs Ahead of 2027',
-        link: 'https://www.cnbc.com/quotes/.SPX',
-        pubDate: '2026-11-30'
-      },
-      {
-        topic: 'sp500',
-        badge: '📈 S&P 500',
-        color: '#19d396',
-        title: 'Dividend Reinvestment Accounted for Over 30% of Historical S&P 500 Total Compound Returns',
-        link: 'https://www.morningstar.com/markets',
-        pubDate: '2026-11-28'
-      },
-      {
-        topic: 'crypto',
-        badge: '🚀 CRYPTO',
-        color: '#f59e0b',
-        title: 'Bitcoin & Ethereum December Liquidity Climbs as Institutional Custody Demand Accelerates',
-        link: 'https://www.coingecko.com/',
-        pubDate: '2026-12-03'
-      },
-      {
-        topic: 'crypto',
-        badge: '🚀 CRYPTO',
-        color: '#f59e0b',
-        title: 'South Korea’s Digital Asset User Protection Framework Strengthens Exchange Transparency',
-        link: 'https://www.coindesk.com/markets/',
-        pubDate: '2026-12-02'
-      },
-      {
-        topic: 'crypto',
-        badge: '🚀 CRYPTO',
-        color: '#f59e0b',
-        title: 'Dogecoin & Altcoin Trading Volumes Spike During Year-End Retail Market Rally',
-        link: 'https://www.coingecko.com/en/coins/dogecoin',
-        pubDate: '2026-12-01'
-      },
-      {
-        topic: 'crypto',
-        badge: '🚀 CRYPTO',
-        color: '#f59e0b',
-        title: 'Risk Management Guide: Capping High-Volatility Crypto Under 10% of Total Student Savings',
-        link: 'https://www.investopedia.com/cryptocurrency-4427699',
-        pubDate: '2026-11-29'
-      }
+      { topic: 'bank', badge: '🏦 BANKING & RATES', color: '#4f9cf9', title: 'Bank of Korea: base rate decisions and monetary policy', link: 'https://www.bok.or.kr/eng/main/main.do', site: 'bok.or.kr' },
+      { topic: 'bank', badge: '🏦 BANKING & RATES', color: '#4f9cf9', title: 'Financial Supervisory Service: consumer guides for Korean bank accounts', link: 'https://www.fss.or.kr/eng/main/main.do', site: 'fss.or.kr' },
+      { topic: 'bank', badge: '🏦 BANKING & RATES', color: '#4f9cf9', title: 'Bloomberg: live currency rates and FX news', link: 'https://www.bloomberg.com/markets/currencies', site: 'bloomberg.com' },
+      { topic: 'bank', badge: '🏦 BANKING & RATES', color: '#4f9cf9', title: 'Investopedia: how compound interest works', link: 'https://www.investopedia.com/terms/c/compoundinterest.asp', site: 'investopedia.com' },
+      { topic: 'sp500', badge: '📈 S&P 500', color: '#19d396', title: 'Yahoo Finance: S&P 500 index chart and today\'s value', link: 'https://finance.yahoo.com/quote/%5EGSPC/', site: 'finance.yahoo.com' },
+      { topic: 'sp500', badge: '📈 S&P 500', color: '#19d396', title: 'S&P Dow Jones Indices: what is in the S&P 500', link: 'https://www.spglobal.com/spdji/en/indices/equity/sp-500/', site: 'spglobal.com' },
+      { topic: 'sp500', badge: '📈 S&P 500', color: '#19d396', title: 'CNBC: S&P 500 quote and market news', link: 'https://www.cnbc.com/quotes/.SPX', site: 'cnbc.com' },
+      { topic: 'sp500', badge: '📈 S&P 500', color: '#19d396', title: 'Morningstar: market overview and research', link: 'https://www.morningstar.com/markets', site: 'morningstar.com' },
+      { topic: 'crypto', badge: '🚀 CRYPTO', color: '#f59e0b', title: 'CoinGecko: live crypto prices (the API this page uses)', link: 'https://www.coingecko.com/', site: 'coingecko.com' },
+      { topic: 'crypto', badge: '🚀 CRYPTO', color: '#f59e0b', title: 'CoinDesk: crypto market news', link: 'https://www.coindesk.com/markets/', site: 'coindesk.com' },
+      { topic: 'crypto', badge: '🚀 CRYPTO', color: '#f59e0b', title: 'CoinGecko: Dogecoin price and history', link: 'https://www.coingecko.com/en/coins/dogecoin', site: 'coingecko.com' },
+      { topic: 'crypto', badge: '🚀 CRYPTO', color: '#f59e0b', title: 'Investopedia: cryptocurrency basics and risks', link: 'https://www.investopedia.com/cryptocurrency-4427699', site: 'investopedia.com' }
     ];
 
     function renderNewsCards(filterTopic = 'all') {
@@ -1345,7 +1254,7 @@ function renderWealthPage(container, state, summary) {
         <a href="${article.link}" target="_blank" rel="noopener" class="activity-pill" style="flex-direction:column; align-items:flex-start; gap:8px; text-decoration:none;">
           <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
             <span style="font-size:11px; font-weight:700; color:${article.color};">${article.badge}</span>
-            <span class="muted small">${article.pubDate} ↗</span>
+            <span class="muted small">${article.site} ↗</span>
           </div>
           <strong style="font-size:13.5px; line-height:1.4; color:var(--text-primary);">${article.title}</strong>
         </a>

@@ -21,4 +21,4 @@ Open `index.html` in a modern browser. No build step or package installation is 
 
 ## Important project-scope note
 
-The source PowerPoint describes a proposed full-stack system (HTML/CSS/JavaScript, Node.js/Express, SQLite, Chart.js, and Lucide). This presentation site does not implement the production backend, authentication, persistent database, or bank connection. The transaction form is a temporary browser-only demonstration using fictional data. The dashboard visual is a concept image from the supplied proposal.
+The live app (`app/`) runs fully in the browser: HTML/CSS/JavaScript, Chart.js and Lucide, with two live external APIs — ExchangeRate-API (`https://open.er-api.com/v6/`) for KRW exchange rates and CoinGecko (`https://api.coingecko.com/api/v3/`) for crypto prices — and localStorage for saved records. The original PowerPoint proposed a Node.js/Express/SQLite backend; that was replaced by this browser-only design. There is no real bank connection. The transaction form is a temporary browser-only demonstration using fictional data. The dashboard visual is a concept image from the supplied proposal.
