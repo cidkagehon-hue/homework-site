@@ -358,3 +358,12 @@ footer {
   main   { margin: 16px 10px; padding: 14px 16px 32px; }
   footer { margin: 0 10px 20px; }
 }
+
+/* 11. FINORA team project */
+.finora-banner{background:linear-gradient(120deg,#0a1020,#0f766e);border-color:#14b8a6}
+.finora-banner:focus-visible{outline-color:#14b8a6}
+.finora-banner .pb-text{color:#ccfbf1}
+.finora-banner .pb-go{color:#5eead4}
+.finora-sub{margin:-4px 0 18px;color:var(--muted)}
+.finora-links{margin-bottom:28px}
+a.week-card{text-decoration:none}

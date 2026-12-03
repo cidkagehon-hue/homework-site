@@ -17,7 +17,7 @@ cat <<'EOF'
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <script src="assets/xmas-scene.js" defer></script>
 </head>
 <body>
@@ -34,6 +34,11 @@ cat <<'EOF'
         <span class="pb-text">A React app with React Router: Home, About, Projects, Contact. It also holds the React parts of Weeks 11–13: weather by city or latitude/longitude, profile editor, learning list.</span>
         <span class="pb-go">Open portfolio →</span>
       </a>
+      <a class="portfolio-banner finora-banner" href="FINORA/index.html">
+        <span class="pb-title">FINORA · Team Project</span>
+        <span class="pb-text">Our personal finance manager: dashboard, transactions, budgets, analytics and savings goals, plus the project presentation.</span>
+        <span class="pb-go">Open FINORA →</span>
+      </a>
       <h2>Choose a week</h2>
       <div class="week-grid">
 EOF
@@ -42,7 +47,7 @@ EOF
 for w in $(seq 1 $LAST_WEEK); do
   total=$(count "week$w-*/*.html")
   if [ "$w" -eq 1 ]; then
-    echo "        <button class=\"week-card\" data-target=\"week-1\"><span class=\"week-name\">Group Presentation</span><span class=\"week-info\">Personal finance project</span></button>"
+    echo "        <button class=\"week-card\" data-target=\"week-1\"><span class=\"week-name\">FINORA</span><span class=\"week-info\">Team project · site, app, slides</span></button>"
     continue
   fi
   if [ "$total" -gt 0 ]; then
@@ -57,7 +62,14 @@ echo "    </section>"
 cat <<'EOF'
     <section class="view" id="week-1" hidden>
       <button class="back-btn" data-target="view-weeks">← All weeks</button>
-      <h2>Group Presentation</h2>
+      <h2>FINORA · Team Project</h2>
+      <p class="finora-sub">Personal finance management · Ankhorgil &amp; Anar</p>
+      <div class="week-grid finora-links">
+        <a class="week-card" href="FINORA/index.html"><span class="week-name">Project website</span><span class="week-info">Idea, features, tech stack, roadmap, team</span></a>
+        <a class="week-card" href="FINORA/app/index.html"><span class="week-name">Live app</span><span class="week-info">Try the working finance manager</span></a>
+        <a class="week-card" href="FINORA_Personal_Finance_Presentation.pdf" target="_blank" rel="noopener"><span class="week-name">Slides (PDF)</span><span class="week-info">Open the presentation in a new tab</span></a>
+      </div>
+      <h3>Presentation slides</h3>
       <div class="presentation-embed">
         <iframe src="FINORA_Personal_Finance_Presentation.pdf" title="Group Presentation slides" loading="lazy"></iframe>
       </div>
