@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team FINORA — Project Proposal</title>
+  <meta name="description" content="Team FINORA's web programming project proposal: video, slides, team, features, tech stack, wireframes and timeline.">
+  <meta name="theme-color" content="#0b1220">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0b1220;--bg2:#111b2e;--card:#16223a;--line:#24324d;--ink:#eef3f8;--body:#aab8cb;--mut:#7f8ea6;--em:#19d396;--amber:#f2b65a}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+    a{color:var(--em)}
+    a:focus-visible,button:focus-visible{outline:3px solid var(--em);outline-offset:3px;border-radius:6px}
+    h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+    .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+    header.top{position:sticky;top:0;z-index:5;background:rgba(11,18,32,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+    header.top .wrap{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap}
+    .logo{display:flex;align-items:center;gap:10px;font:700 18px "Space Grotesk",sans-serif;color:var(--ink);text-decoration:none}
+    .logo b{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--em);color:#062018}
+    header nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+    header nav a{padding:6px 12px;border-radius:8px;color:var(--body);text-decoration:none;font-size:15px}
+    header nav a:hover{color:var(--ink);background:var(--card)}
+    .hero{padding:64px 24px 28px}
+    .eyebrow{font:600 13px "Space Grotesk",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--em);margin:0 0 12px}
+    .hero h1{font-size:clamp(38px,6vw,64px);line-height:1.05}
+    .hero p{color:var(--body);max-width:720px;font-size:19px;margin:14px 0 0}
+    .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+    .chip{padding:5px 12px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--body)}
+    section.block{padding:36px 0;border-top:1px solid var(--line)}
+    section.block h2{font-size:30px;margin-bottom:6px}
+    .sub{color:var(--mut);margin:0 0 20px}
+    .frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#070c16}
+    .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+    .placeholder{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--body)}
+    .placeholder strong{display:block;font:700 22px "Space Grotesk",sans-serif;color:var(--ink);margin-bottom:6px}
+    .pdf{height:min(80vh,720px);aspect-ratio:auto}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:10px;border:1px solid var(--em);background:var(--em);color:#062018;font-weight:600;text-decoration:none;font-size:15px}
+    .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+    .btn.ghost:hover{border-color:var(--em);color:var(--em)}
+    .grid{display:grid;gap:16px}
+    .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+    .g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+    .card h3{font-size:19px;margin-bottom:6px}
+    .card p{margin:0;color:var(--body)}
+    .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+    table{width:100%;border-collapse:collapse;min-width:620px}
+    th{text-align:left;font:600 13px "Space Grotesk",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--em);background:var(--bg2);padding:12px 16px}
+    td{padding:12px 16px;border-top:1px solid var(--line);color:#d6dee9;vertical-align:top}
+    code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;background:#0f1a2c;border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:#cfe9df}
+    .pill{display:inline-block;padding:2px 10px;border-radius:999px;font:700 12px "Space Grotesk",sans-serif;letter-spacing:.04em}
+    .mvp{background:#0f3a2c;color:var(--em)}
+    .bonus{background:#3a2e12;color:var(--amber)}
+    figure{margin:0}
+    figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#fff}
+    figcaption{margin-top:8px;color:var(--mut);font-size:14px}
+    footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mut);font-size:14px}
+    footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="../index.html"><b>F</b>FINORA</a>
+      <nav aria-label="Proposal sections">
+        <a href="#video">Video</a>
+        <a href="#slides">Slides</a>
+        <a href="#team">Team</a>
+        <a href="#features">Features</a>
+        <a href="#tech">Tech</a>
+        <a href="#wireframes">Wireframes</a>
+        <a href="#timeline">Timeline</a>
+        <a href="#links">Links</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <p class="eyebrow">Web Programming · K0126002 · Fall 2026</p>
+      <h1>Team FINORA — Project Proposal</h1>
+      <p>FINORA is a beginner-friendly personal finance manager. Students record income and expenses, set monthly budgets and save toward goals, with live exchange rates and crypto prices from public APIs.</p>
+      <div class="chips">
+        <span class="chip">Members: Anar · Ankhorgil</span>
+        <span class="chip">HTML · CSS · JavaScript</span>
+        <span class="chip">2 external APIs</span>
+        <span class="chip">GitHub Pages</span>
+      </div>
+      <div class="actions">
+        <a class="btn" href="../app/index.html">Open the live app ↗</a>
+        <a class="btn ghost" href="../index.html">Project website</a>
+        <a class="btn ghost" href="https://github.com/cidkagehon-hue/homework-site/tree/main/FINORA">Source code on GitHub ↗</a>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <section class="block" id="video" aria-labelledby="video-title">
+        <h2 id="video-title">📹 Video presentation</h2>
+        <p class="sub">A 2–3 minute walkthrough of this proposal.</p>
+        <div class="frame" id="video-frame">
+          <!-- VIDEO: replace this placeholder div with the YouTube embed, e.g.
+               <iframe src="https://www.youtube.com/embed/VIDEO_ID" title="Team FINORA proposal video" allowfullscreen></iframe> -->
+          <div class="placeholder"><div><strong>Video coming soon</strong>The recording will appear here once it is uploaded to YouTube (Unlisted).</div></div>
+        </div>
+      </section>
+
+      <section class="block" id="slides" aria-labelledby="slides-title">
+        <h2 id="slides-title">📄 Proposal slides (PDF)</h2>
+        <p class="sub">7 slides: team, concept, features, tech stack, wireframes, timeline and repository.</p>
+        <div class="frame pdf"><iframe src="proposal_FINORA.pdf" title="Team FINORA proposal slides (PDF)"></iframe></div>
+        <div class="actions"><a class="btn ghost" href="proposal_FINORA.pdf" target="_blank" rel="noopener">Open the PDF in a new tab ↗</a></div>
+      </section>
+
+      <section class="block" id="team" aria-labelledby="team-title">
+        <h2 id="team-title">👥 Team introduction</h2>
+        <p class="sub">A team of two, so each member covers two of the four roles.</p>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Member</th><th>Student ID</th><th>GitHub</th><th>Role</th></tr></thead>
+          <tbody>
+            <tr><td><b>Anar</b></td><td>202637018</td><td><a href="https://github.com/The-Anar">The-Anar</a></td><td><b>Designer · Lead Developer (UI)</b>: page layout, CSS, responsive design, project website</td></tr>
+            <tr><td><b>Ankhorgil</b></td><td>202637470</td><td><a href="https://github.com/cidkagehon-hue">cidkagehon-hue</a></td><td><b>API Integration · QA &amp; Testing</b>: JavaScript logic, charts, live APIs, localStorage, testing</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="block" id="concept" aria-labelledby="concept-title">
+        <h2 id="concept-title">💡 Project concept</h2>
+        <p class="sub">FINORA — Money, made clear.</p>
+        <div class="grid g2">
+          <div class="card"><h3>Problem it solves</h3><p>Small daily spending like coffee, delivery and transit is easy to forget. Students rarely plan their month, and banking apps feel built for experts. FINORA makes the month visible in one simple place.</p></div>
+          <div class="card"><h3>Target users</h3><p>University students, young professionals and first-time budgeters in Korea, tracking money in Korean won (₩).</p></div>
+        </div>
+      </section>
+
+      <section class="block" id="features" aria-labelledby="features-title">
+        <h2 id="features-title">⭐ Core features</h2>
+        <p class="sub">Five must-have (MVP) features, plus bonus features.</p>
+        <div class="tablewrap"><table>
+          <thead><tr><th style="width:110px">Type</th><th>Feature</th></tr></thead>
+          <tbody>
+            <tr><td><span class="pill mvp">MVP</span></td><td>Add, delete, <b>search and filter</b> transactions by category and type (income / expense)</td></tr>
+            <tr><td><span class="pill mvp">MVP</span></td><td>Dashboard totals plus a <b>6-month cash-flow line chart</b> and a <b>spending-by-category doughnut</b> (Chart.js)</td></tr>
+            <tr><td><span class="pill mvp">MVP</span></td><td><b>Monthly budget limit</b> per category (Food, Housing, Transport, Shopping, Education) with a progress bar</td></tr>
+            <tr><td><span class="pill mvp">MVP</span></td><td><b>Live KRW exchange rates</b> (USD, EUR, MNT) loaded with <code>fetch()</code> from ExchangeRate-API</td></tr>
+            <tr><td><span class="pill mvp">MVP</span></td><td>All records <b>saved in localStorage</b>, so data survives a page refresh</td></tr>
+            <tr><td><span class="pill bonus">BONUS</span></td><td>Savings goals with a deadline and monthly pace</td></tr>
+            <tr><td><span class="pill bonus">BONUS</span></td><td>Wealth Simulator: sliders and a compound-growth chart for bank, S&amp;P 500 and crypto</td></tr>
+            <tr><td><span class="pill bonus">BONUS</span></td><td>Live crypto prices from CoinGecko · Dark / Blue / Light themes · notifications · mobile menu</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="block" id="tech" aria-labelledby="tech-title">
+        <h2 id="tech-title">🛠 Technology stack</h2>
+        <p class="sub">Plain web technology. No framework, and no API keys, so no secrets in the repo.</p>
+        <div class="grid g3" style="margin-bottom:16px">
+          <div class="card"><h3>Frontend</h3><p>HTML5 · CSS3 (Flexbox, Grid, variables) · JavaScript ES6 with async/await</p></div>
+          <div class="card"><h3>Libraries</h3><p>Chart.js for charts · Lucide for icons</p></div>
+          <div class="card"><h3>Data &amp; hosting</h3><p>Browser localStorage · GitHub Pages</p></div>
+        </div>
+        <div class="tablewrap"><table>
+          <thead><tr><th>External API</th><th>Base URL</th><th>Used for</th></tr></thead>
+          <tbody>
+            <tr><td><b>ExchangeRate-API</b></td><td><code>https://open.er-api.com/v6/</code></td><td>KRW → USD, EUR, MNT and JPY rates</td></tr>
+            <tr><td><b>CoinGecko</b></td><td><code>https://api.coingecko.com/api/v3/</code></td><td>Bitcoin, Ethereum and Dogecoin prices</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="block" id="wireframes" aria-labelledby="wf-title">
+        <h2 id="wf-title">🧩 UI wireframes</h2>
+        <p class="sub">The homepage and one main feature page. Numbers mark the key parts.</p>
+        <div class="grid g2">
+          <figure>
+            <img src="wireframe-dashboard.svg" width="1600" height="1000" alt="Wireframe of the FINORA dashboard: sidebar menu, search bar and add button at the top, live exchange-rate bar, four summary cards, a line chart and a category doughnut, and recent activity cards.">
+            <figcaption>1 Search · 2 Live FX bar · 3 Summary cards · 4 Charts · 5 Recent activity cards</figcaption>
+          </figure>
+          <figure>
+            <img src="wireframe-transactions.svg" width="1600" height="1000" alt="Wireframe of the FINORA transactions page: search bar with category and type filters, a list of transaction result cards with delete buttons, and an add-transaction form.">
+            <figcaption>1 Search bar · 2 Filters · 3 Result cards · 4 Delete · 5 Add-transaction form</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="block" id="timeline" aria-labelledby="tl-title">
+        <h2 id="tl-title">🗓 Project timeline</h2>
+        <p class="sub">Weeks 10–14 of the course.</p>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Week</th><th>Dates</th><th>Milestone</th></tr></thead>
+          <tbody>
+            <tr><td><b>10</b></td><td>Nov 3 – 9</td><td>Finalize design and wireframes, choose APIs, basic page structure</td></tr>
+            <tr><td><b>11</b></td><td>Nov 10 – 16</td><td>Core features: transactions, dashboard totals, charts</td></tr>
+            <tr><td><b>12</b></td><td>Nov 17 – 23</td><td>All MVP features: budgets, localStorage, live exchange rates; start polishing</td></tr>
+            <tr><td><b>13</b></td><td>Nov 24 – 30</td><td>Code review, bug fixing, bonus features, testing on desktop and phone</td></tr>
+            <tr><td><b>14</b></td><td>Dec 1 – 7</td><td>Final presentation, live demo and 2-minute demo video</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="block" id="links" aria-labelledby="links-title">
+        <h2 id="links-title">🔗 Links</h2>
+        <div class="grid g3">
+          <a class="card" href="../index.html" style="text-decoration:none"><h3>← Project main page</h3><p>The FINORA project website</p></a>
+          <a class="card" href="../app/index.html" style="text-decoration:none"><h3>Live app ↗</h3><p>Try FINORA in the browser</p></a>
+          <a class="card" href="https://github.com/cidkagehon-hue/homework-site/tree/main/FINORA" style="text-decoration:none"><h3>GitHub repository ↗</h3><p>Source code (FINORA folder)</p></a>
+          <a class="card" href="https://github.com/The-Anar" style="text-decoration:none"><h3>Anar on GitHub ↗</h3><p>The-Anar</p></a>
+          <a class="card" href="https://github.com/cidkagehon-hue" style="text-decoration:none"><h3>Ankhorgil on GitHub ↗</h3><p>cidkagehon-hue</p></a>
+          <a class="card" href="../../index.html" style="text-decoration:none"><h3>← Homework Hub</h3><p>All weekly homework</p></a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Team FINORA · Anar (202637018) &amp; Ankhorgil (202637470)</span>
+      <span>Gachon University · Web Programming K0126002</span>
+    </div>
+  </footer>
+</body>
+</html>

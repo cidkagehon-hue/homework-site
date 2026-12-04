@@ -367,3 +367,5 @@ footer {
 .finora-sub{margin:-4px 0 18px;color:var(--muted)}
 .finora-links{margin-bottom:28px}
 a.week-card{text-decoration:none}
+.finora-quick{margin:-6px 0 18px;font-weight:600}
+.finora-quick a{color:#5eead4}

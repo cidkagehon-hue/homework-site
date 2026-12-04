@@ -1,4 +1,12 @@
-# FINORA — Hybrid project presentation
+# FINORA — Personal Finance Management System
+
+**Team FINORA:** Anar (202637018, [The-Anar](https://github.com/The-Anar)) · Ankhorgil (202637470, [cidkagehon-hue](https://github.com/cidkagehon-hue))
+
+- Proposal: https://cidkagehon-hue.github.io/homework-site/FINORA/proposal/
+- Project website: https://cidkagehon-hue.github.io/homework-site/FINORA/
+- Live app: https://cidkagehon-hue.github.io/homework-site/FINORA/app/
+
+## About this folder
 
 A responsive project website with an optional full-screen presentation mode, inspired by the two Gachon Web Programming team references and built from the supplied 11-slide FINORA PowerPoint.
 
@@ -12,6 +20,8 @@ Open `index.html` in a modern browser. No build step or package installation is 
 - `styles.css` — responsive visual system and presentation mode
 - `app.js` — sample transaction interaction, navigation, and slide controls
 - `assets/dashboard-reference.png` — dashboard concept image extracted from the supplied FINORA presentation
+- `proposal/` — proposal page with the video, `proposal_FINORA.pdf` and two wireframes
+- `app/` — the live FINORA app
 
 ## Interactions
 
