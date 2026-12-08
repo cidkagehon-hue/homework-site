@@ -16,6 +16,7 @@ FINORA is a beginner-friendly personal finance manager. Students record income a
 **Live links**
 
 - Proposal (video, PDF slides, wireframes, timeline): https://cidkagehon-hue.github.io/homework-site/FINORA/proposal/
+- Proposal video (YouTube): https://youtu.be/WlZ2DeQUb7k
 - Project website: https://cidkagehon-hue.github.io/homework-site/FINORA/
 - Live app: https://cidkagehon-hue.github.io/homework-site/FINORA/app/
 
