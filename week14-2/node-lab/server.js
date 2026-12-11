@@ -6,13 +6,21 @@ const path = require('path');
 
 const PORT = process.env.PORT || 3000;
 
+// CORS headers so my homework page on GitHub Pages can call this server from the browser
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type'
+};
+
 function send(res, status, type, body) {
-  res.writeHead(status, { 'Content-Type': type });
+  res.writeHead(status, { 'Content-Type': type, ...CORS });
   res.end(body);
 }
 
 const server = http.createServer(async (req, res) => {
   console.log(`${req.method} ${req.url}`);
+  if (req.method === 'OPTIONS') { res.writeHead(204, CORS); return res.end(); }
 
   if (req.method === 'GET' && req.url === '/') {
     return send(res, 200, 'text/plain; charset=utf-8', 'Welcome');
@@ -35,4 +43,4 @@ const server = http.createServer(async (req, res) => {
   send(res, 404, 'text/plain; charset=utf-8', 'Not Found');
 });
 
-server.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+server.listen(PORT, '0.0.0.0', () => console.log(`Server running on http://localhost:${PORT}`));

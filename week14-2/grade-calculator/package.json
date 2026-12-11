@@ -1,0 +1,12 @@
+{
+  "name": "grade-calculator",
+  "version": "1.0.0",
+  "description": "Week 14 Friday practice challenge: Student Grade Calculator (CLI + web server)",
+  "main": "grades.js",
+  "scripts": {
+    "grades": "node grades.js",
+    "start": "node server.js"
+  },
+  "author": "Ankhaa (202637470)",
+  "engines": { "node": ">=18" }
+}

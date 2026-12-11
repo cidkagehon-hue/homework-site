@@ -1,0 +1,38 @@
+# Render Blueprint: deploys my Week 14 and Week 15 Node.js servers (free plan)
+# On render.com: New → Blueprint → pick this repository → Apply
+services:
+  - type: web
+    name: ankhaa-node-lab
+    runtime: node
+    plan: free
+    rootDir: week14-2/node-lab
+    buildCommand: npm install
+    startCommand: npm start
+    autoDeploy: true
+
+  - type: web
+    name: ankhaa-grade-calculator
+    runtime: node
+    plan: free
+    rootDir: week14-2/grade-calculator
+    buildCommand: npm install
+    startCommand: npm start
+    autoDeploy: true
+
+  - type: web
+    name: ankhaa-courses-api
+    runtime: node
+    plan: free
+    rootDir: week15-1/courses-api
+    buildCommand: npm install
+    startCommand: npm start
+    autoDeploy: true
+
+  - type: web
+    name: ankhaa-express-exercises
+    runtime: node
+    plan: free
+    rootDir: week15-1/code
+    buildCommand: npm install
+    startCommand: npm start
+    autoDeploy: true

@@ -10,14 +10,21 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:8px;overflo
 .out{background:#052e1a;color:#bbf7d0} h2{margin-top:0} .q{font-weight:700}
 .req li{margin-bottom:4px}
 </style>
+<script src="../assets/servers.js"></script>
+<script src="../assets/live-api.js" defer></script>
 <script src="../assets/xmas-scene.js" defer></script>
 </head>
 <body>
 <main>
 <h1>Lab: a simple Node.js server</h1>
 <p class="sub">Week 14 Friday lab · made by Ankhaa (202637470)</p>
-<p>A server can't run on GitHub Pages, so I ran it on my computer with Node 22 and tested it with curl. The code is in <a href="https://github.com/cidkagehon-hue/homework-site/tree/main/week14-2/node-lab">week14-2/node-lab</a> on GitHub.</p>
+<p>GitHub Pages can only show files, so the server itself runs on Render (a free Node.js host), deployed from this repository. You can call it below. The code is in <a href="https://github.com/cidkagehon-hue/homework-site/tree/main/week14-2/node-lab">week14-2/node-lab</a> on GitHub.</p>
 
+<section class="card">
+<h2>Try my running server</h2>
+<p>This server is running online right now. Press Send to call it from your browser and see its real answer.</p>
+<div class="live" data-server="nodeLab" data-requests='[{&quot;label&quot;: &quot;Welcome text&quot;, &quot;method&quot;: &quot;GET&quot;, &quot;path&quot;: &quot;/&quot;}, {&quot;label&quot;: &quot;Current time as JSON&quot;, &quot;method&quot;: &quot;GET&quot;, &quot;path&quot;: &quot;/time&quot;}, {&quot;label&quot;: &quot;Bonus: data.json read with fs&quot;, &quot;method&quot;: &quot;GET&quot;, &quot;path&quot;: &quot;/data&quot;}, {&quot;label&quot;: &quot;Any other route gives 404&quot;, &quot;method&quot;: &quot;GET&quot;, &quot;path&quot;: &quot;/something-else&quot;}]'></div>
+</section>
 <section class="card">
 <h2>The six steps</h2>
 <ol class="req">
@@ -39,13 +46,21 @@ const path = require(&#x27;path&#x27;);
 
 const PORT = process.env.PORT || 3000;
 
+// CORS headers so my homework page on GitHub Pages can call this server from the browser
+const CORS = {
+  &#x27;Access-Control-Allow-Origin&#x27;: &#x27;*&#x27;,
+  &#x27;Access-Control-Allow-Methods&#x27;: &#x27;GET, OPTIONS&#x27;,
+  &#x27;Access-Control-Allow-Headers&#x27;: &#x27;Content-Type&#x27;
+};
+
 function send(res, status, type, body) {
-  res.writeHead(status, { &#x27;Content-Type&#x27;: type });
+  res.writeHead(status, { &#x27;Content-Type&#x27;: type, ...CORS });
   res.end(body);
 }
 
 const server = http.createServer(async (req, res) =&gt; {
   console.log(`${req.method} ${req.url}`);
+  if (req.method === &#x27;OPTIONS&#x27;) { res.writeHead(204, CORS); return res.end(); }
 
   if (req.method === &#x27;GET&#x27; &amp;&amp; req.url === &#x27;/&#x27;) {
     return send(res, 200, &#x27;text/plain; charset=utf-8&#x27;, &#x27;Welcome&#x27;);
@@ -68,7 +83,7 @@ const server = http.createServer(async (req, res) =&gt; {
   send(res, 404, &#x27;text/plain; charset=utf-8&#x27;, &#x27;Not Found&#x27;);
 });
 
-server.listen(PORT, () =&gt; console.log(`Server running on http://localhost:${PORT}`));</code></pre></section>
+server.listen(PORT, &#x27;0.0.0.0&#x27;, () =&gt; console.log(`Server running on http://localhost:${PORT}`));</code></pre></section>
 <section class="card"><h2>package.json</h2><pre><code>{
   &quot;name&quot;: &quot;node-lab&quot;,
   &quot;version&quot;: &quot;1.0.0&quot;,
@@ -77,16 +92,17 @@ server.listen(PORT, () =&gt; console.log(`Server running on http://localhost:${P
   &quot;scripts&quot;: {
     &quot;start&quot;: &quot;node server.js&quot;
   },
-  &quot;keywords&quot;: [],
   &quot;author&quot;: &quot;Ankhaa (202637470)&quot;,
   &quot;license&quot;: &quot;ISC&quot;,
+  &quot;engines&quot;: { &quot;node&quot;: &quot;&gt;=18&quot; },
   &quot;dependencies&quot;: {
     &quot;dotenv&quot;: &quot;^18.0.10&quot;
   }
 }</code></pre></section>
 
 <section class="card">
-<h2>Testing it</h2>
+<details><summary><b>Earlier test on my own computer (terminal output)</b></summary>
+
 <p class="q">Starting the server:</p>
 <pre class="out"><code>$ npm start
 &gt; node-lab@1.0.0 start
@@ -130,6 +146,7 @@ Not Found</code></pre>
 GET /time
 GET /data
 GET /other</code></pre>
+</details>
 </section>
 </main>
 </body>

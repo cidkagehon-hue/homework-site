@@ -10,14 +10,21 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:8px;overflo
 .out{background:#052e1a;color:#bbf7d0} h2{margin-top:0} .q{font-weight:700}
 .req li{margin-bottom:4px}
 </style>
+<script src="../assets/servers.js"></script>
+<script src="../assets/live-api.js" defer></script>
 <script src="../assets/xmas-scene.js" defer></script>
 </head>
 <body>
 <main>
 <h1>Courses REST API</h1>
 <p class="sub">Week 15 Monday · practice challenge from the video lecture · made by Ankhaa (202637470)</p>
-<p>An Express API that manages Gachon courses. I ran it on my computer with Node 22 and Express 5 and tested every route with curl. Code: <a href="https://github.com/cidkagehon-hue/homework-site/tree/main/week15-1/courses-api">week15-1/courses-api</a>.</p>
+<p>An Express API that manages Gachon courses. It runs on Render (a free Node.js host), deployed from this repository, so you can call it below. Code: <a href="https://github.com/cidkagehon-hue/homework-site/tree/main/week15-1/courses-api">week15-1/courses-api</a>.</p>
 
+<section class="card">
+<h2>Try my running API</h2>
+<p>The API is running online right now. Every button sends a real request from your browser. Changes are kept in memory, so they reset when the server restarts.</p>
+<div class="live" data-server="courses" data-requests='[{&quot;label&quot;: &quot;All courses&quot;, &quot;method&quot;: &quot;GET&quot;, &quot;path&quot;: &quot;/api/courses&quot;}, {&quot;label&quot;: &quot;Filter by department&quot;, &quot;method&quot;: &quot;GET&quot;, &quot;path&quot;: &quot;/api/courses?dept=CS&quot;}, {&quot;label&quot;: &quot;One course&quot;, &quot;method&quot;: &quot;GET&quot;, &quot;path&quot;: &quot;/api/courses/CS205&quot;}, {&quot;label&quot;: &quot;A course that doesn&#x27;t exist (404)&quot;, &quot;method&quot;: &quot;GET&quot;, &quot;path&quot;: &quot;/api/courses/XX999&quot;}, {&quot;label&quot;: &quot;Missing credits (400)&quot;, &quot;method&quot;: &quot;POST&quot;, &quot;path&quot;: &quot;/api/courses&quot;, &quot;body&quot;: {&quot;code&quot;: &quot;CS310&quot;, &quot;name&quot;: &quot;Computer Security&quot;}}, {&quot;label&quot;: &quot;Create a course (201; send it twice to see 409)&quot;, &quot;method&quot;: &quot;POST&quot;, &quot;path&quot;: &quot;/api/courses&quot;, &quot;body&quot;: {&quot;code&quot;: &quot;CS310&quot;, &quot;name&quot;: &quot;Computer Security&quot;, &quot;credits&quot;: 3, &quot;dept&quot;: &quot;CS&quot;, &quot;instructor&quot;: &quot;Dr. Park&quot;}}, {&quot;label&quot;: &quot;Update only some fields&quot;, &quot;method&quot;: &quot;PATCH&quot;, &quot;path&quot;: &quot;/api/courses/CS310&quot;, &quot;body&quot;: {&quot;credits&quot;: 4, &quot;instructor&quot;: &quot;Dr. Choi&quot;}}, {&quot;label&quot;: &quot;Delete a course (204)&quot;, &quot;method&quot;: &quot;DELETE&quot;, &quot;path&quot;: &quot;/api/courses/BA120&quot;}]'></div>
+</section>
 <section class="card">
 <h2>What the challenge asked</h2>
 <table><thead><tr><th>Route</th><th>What it does</th></tr></thead><tbody>
@@ -35,6 +42,17 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:8px;overflo
 const express = require(&#x27;express&#x27;);
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// CORS so my homework page on GitHub Pages can call this API from the browser
+app.use((req, res, next) =&gt; {
+  res.set({
+    &#x27;Access-Control-Allow-Origin&#x27;: &#x27;*&#x27;,
+    &#x27;Access-Control-Allow-Methods&#x27;: &#x27;GET, POST, PATCH, DELETE, OPTIONS&#x27;,
+    &#x27;Access-Control-Allow-Headers&#x27;: &#x27;Content-Type&#x27;
+  });
+  if (req.method === &#x27;OPTIONS&#x27;) return res.sendStatus(204);
+  next();
+});
 
 app.use(express.json());
 
@@ -56,6 +74,14 @@ let courses = [
 ];
 
 const findCourse = (code) =&gt; courses.find((c) =&gt; c.code.toLowerCase() === code.toLowerCase());
+
+// GET /  (a short description, so opening the server URL shows something useful)
+app.get(&#x27;/&#x27;, (req, res) =&gt; {
+  res.json({
+    message: &#x27;Courses REST API by Ankhaa (202637470), Week 15 Monday practice challenge&#x27;,
+    routes: [&#x27;GET /api/courses?dept=CS&#x27;, &#x27;GET /api/courses/:code&#x27;, &#x27;POST /api/courses&#x27;, &#x27;PATCH /api/courses/:code&#x27;, &#x27;DELETE /api/courses/:code&#x27;]
+  });
+});
 
 // GET /api/courses  (supports ?dept=CS)
 app.get(&#x27;/api/courses&#x27;, (req, res) =&gt; {
@@ -79,6 +105,7 @@ app.post(&#x27;/api/courses&#x27;, (req, res) =&gt; {
   if (!Number.isInteger(credits) || credits &lt; 1 || credits &gt; 6) {
     return res.status(400).json({ error: &#x27;credits must be a whole number from 1 to 6&#x27; });
   }
+  if (courses.length &gt;= 50) return res.status(400).json({ error: &#x27;This demo keeps at most 50 courses&#x27; });
   if (findCourse(code)) return res.status(409).json({ error: `Course ${code} already exists` });
   const course = { code: code.toUpperCase(), name, credits, dept: dept.toUpperCase(), instructor };
   courses.push(course);
@@ -110,9 +137,10 @@ app.delete(&#x27;/api/courses/:code&#x27;, (req, res) =&gt; {
 app.use((req, res) =&gt; res.status(404).json({ error: &#x27;Route not found&#x27; }));
 app.use((err, req, res, next) =&gt; res.status(err.status || 500).json({ error: err.message || &#x27;Server error&#x27; }));
 
-app.listen(PORT, () =&gt; console.log(`Courses API on http://localhost:${PORT}`));</code></pre></section>
+app.listen(PORT, &#x27;0.0.0.0&#x27;, () =&gt; console.log(`Courses API on http://localhost:${PORT}`));</code></pre></section>
 <section class="card">
-<h2>Testing every route</h2>
+<details><summary><b>Earlier test on my own computer (terminal output)</b></summary>
+
 <pre class="out"><code>$ curl http://localhost:3000/api/courses
 [{&quot;code&quot;:&quot;CS101&quot;,&quot;name&quot;:&quot;Introduction to Computer Science&quot;,&quot;credits&quot;:3,&quot;dept&quot;:&quot;CS&quot;,&quot;instructor&quot;:&quot;Dr. Toshpulatov&quot;},{&quot;code&quot;:&quot;CS205&quot;,&quot;name&quot;:&quot;Web Programming&quot;,&quot;credits&quot;:3,&quot;dept&quot;:&quot;CS&quot;,&quot;instructor&quot;:&quot;Dr. Toshpulatov&quot;},{&quot;code&quot;:&quot;MA110&quot;,&quot;name&quot;:&quot;Discrete Mathematics&quot;,&quot;credits&quot;:3,&quot;dept&quot;:&quot;MATH&quot;,&quot;instructor&quot;:&quot;Dr. Kim&quot;},{&quot;code&quot;:&quot;BA120&quot;,&quot;name&quot;:&quot;Principles of Management&quot;,&quot;credits&quot;:2,&quot;dept&quot;:&quot;BUS&quot;,&quot;instructor&quot;:&quot;Dr. Lee&quot;}]
 → HTTP 200
@@ -165,6 +193,7 @@ POST /api/courses → 409 (0.4 ms)
 PATCH /api/courses/CS310 → 200 (0.4 ms)
 DELETE /api/courses/BA120 → 204 (0.6 ms)
 GET /api/courses → 200 (0.4 ms)</code></pre>
+</details>
 </section>
 </main>
 </body>

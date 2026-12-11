@@ -6,9 +6,9 @@
   "scripts": {
     "start": "node server.js"
   },
-  "keywords": [],
   "author": "Ankhaa (202637470)",
   "license": "ISC",
+  "engines": { "node": ">=18" },
   "dependencies": {
     "dotenv": "^18.0.10"
   }

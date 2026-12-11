@@ -10,6 +10,8 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:8px;overflo
 .out{background:#052e1a;color:#bbf7d0} h2{margin-top:0} .q{font-weight:700}
 .req li{margin-bottom:4px}
 </style>
+<script src="../assets/servers.js"></script>
+<script src="../assets/live-api.js" defer></script>
 <script src="../assets/xmas-scene.js" defer></script>
 </head>
 <body>
@@ -18,6 +20,11 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:8px;overflo
 <p class="sub">Week 14 Friday · practice challenge from the video lecture · made by Ankhaa (202637470)</p>
 <p>A Node.js command-line script. It reads <code>students.json</code>, works out each student's average and grade, writes <code>grades.json</code>, and prints a table. Code: <a href="https://github.com/cidkagehon-hue/homework-site/tree/main/week14-2/grade-calculator">week14-2/grade-calculator</a>.</p>
 
+<section class="card">
+<h2>Try it live</h2>
+<p>The calculator is a command-line script, so I also made a small server version that uses the same <code>calculate()</code> function from <code>grades.js</code>. It runs online, so you can try it here.</p>
+<div class="live" data-server="grades" data-requests='[{&quot;label&quot;: &quot;Run the calculator on students.json (it also writes grades.json on the server)&quot;, &quot;method&quot;: &quot;GET&quot;, &quot;path&quot;: &quot;/grades&quot;}, {&quot;label&quot;: &quot;Calculate grades for your own students (edit the JSON)&quot;, &quot;method&quot;: &quot;POST&quot;, &quot;path&quot;: &quot;/grades&quot;, &quot;body&quot;: [{&quot;name&quot;: &quot;Ankhaa&quot;, &quot;scores&quot;: [90, 84, 93]}, {&quot;name&quot;: &quot;Your name&quot;, &quot;scores&quot;: [70, 75, 88]}]}, {&quot;label&quot;: &quot;Bad input gives a 400 error&quot;, &quot;method&quot;: &quot;POST&quot;, &quot;path&quot;: &quot;/grades&quot;, &quot;body&quot;: [{&quot;name&quot;: &quot;Broken&quot;, &quot;scores&quot;: [&quot;A&quot;, 120]}]}]'></div>
+</section>
 <section class="card">
 <h2>What the challenge asked</h2>
 <ul class="req">
@@ -36,6 +43,74 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:8px;overflo
   { &quot;name&quot;: &quot;Anar&quot;, &quot;scores&quot;: [72, 81, 68] },
   { &quot;name&quot;: &quot;박지훈&quot;, &quot;scores&quot;: [55, 62, 58] }
 ]</code></pre></section>
+<section class="card"><h2>server.js (web version, reuses grades.js)</h2><pre><code>// Week 14 Friday challenge, web version: the same grade calculator running as a server
+// so it can be tried online. The CLI (node grades.js) still works the same way.
+//   GET  /grades  → reads students.json, calculates, writes grades.json, returns the results
+//   POST /grades  → send your own [{ name, scores: [..] }] and get the grades back
+const http = require(&#x27;http&#x27;);
+const fs = require(&#x27;fs/promises&#x27;);
+const { calculate, INPUT, OUTPUT } = require(&#x27;./grades&#x27;);
+
+const PORT = process.env.PORT || 3000;
+const CORS = {
+  &#x27;Access-Control-Allow-Origin&#x27;: &#x27;*&#x27;,
+  &#x27;Access-Control-Allow-Methods&#x27;: &#x27;GET, POST, OPTIONS&#x27;,
+  &#x27;Access-Control-Allow-Headers&#x27;: &#x27;Content-Type&#x27;
+};
+
+function sendJson(res, status, data) {
+  res.writeHead(status, { &#x27;Content-Type&#x27;: &#x27;application/json&#x27;, ...CORS });
+  res.end(JSON.stringify(data, null, 2));
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) =&gt; {
+    let body = &#x27;&#x27;;
+    req.on(&#x27;data&#x27;, (chunk) =&gt; {
+      body += chunk;
+      if (body.length &gt; 100000) { reject(new Error(&#x27;Body too large&#x27;)); req.destroy(); }
+    });
+    req.on(&#x27;end&#x27;, () =&gt; resolve(body));
+    req.on(&#x27;error&#x27;, reject);
+  });
+}
+
+function isValid(students) {
+  return Array.isArray(students) &amp;&amp; students.length &gt; 0 &amp;&amp; students.length &lt;= 50 &amp;&amp;
+    students.every((s) =&gt; s &amp;&amp; typeof s.name === &#x27;string&#x27; &amp;&amp; s.name.trim() &amp;&amp;
+      Array.isArray(s.scores) &amp;&amp; s.scores.length &gt; 0 &amp;&amp;
+      s.scores.every((n) =&gt; typeof n === &#x27;number&#x27; &amp;&amp; n &gt;= 0 &amp;&amp; n &lt;= 100));
+}
+
+const server = http.createServer(async (req, res) =&gt; {
+  console.log(`${req.method} ${req.url}`);
+  if (req.method === &#x27;OPTIONS&#x27;) { res.writeHead(204, CORS); return res.end(); }
+
+  try {
+    if (req.method === &#x27;GET&#x27; &amp;&amp; req.url === &#x27;/&#x27;) {
+      return sendJson(res, 200, { message: &#x27;Grade calculator API&#x27;, routes: [&#x27;GET /grades&#x27;, &#x27;POST /grades&#x27;] });
+    }
+    if (req.method === &#x27;GET&#x27; &amp;&amp; req.url === &#x27;/grades&#x27;) {
+      const students = JSON.parse(await fs.readFile(INPUT, &#x27;utf8&#x27;));
+      const results = calculate(students);
+      await fs.writeFile(OUTPUT, JSON.stringify(results, null, 2) + &#x27;\n&#x27;);
+      return sendJson(res, 200, { source: &#x27;students.json&#x27;, savedTo: &#x27;grades.json&#x27;, results });
+    }
+    if (req.method === &#x27;POST&#x27; &amp;&amp; req.url === &#x27;/grades&#x27;) {
+      let students;
+      try { students = JSON.parse(await readBody(req)); } catch { return sendJson(res, 400, { error: &#x27;Body must be valid JSON&#x27; }); }
+      if (!isValid(students)) {
+        return sendJson(res, 400, { error: &#x27;Send an array of { name, scores: [numbers 0-100] } (1 to 50 students)&#x27; });
+      }
+      return sendJson(res, 200, { results: calculate(students) });
+    }
+    sendJson(res, 404, { error: &#x27;Not Found&#x27; });
+  } catch (err) {
+    sendJson(res, 500, { error: err.message });
+  }
+});
+
+server.listen(PORT, &#x27;0.0.0.0&#x27;, () =&gt; console.log(`Grade calculator server on http://localhost:${PORT}`));</code></pre></section>
 <section class="card"><h2>grades.js</h2><pre><code>// Week 14 Friday practice challenge: Student Grade Calculator CLI
 // Reads students.json, works out each average and letter grade,
 // writes the results to grades.json and prints a table.
@@ -54,15 +129,19 @@ function letterGrade(avg) {
   return &#x27;F&#x27;;
 }
 
+// Works out the average and letter grade for every student
+function calculate(students) {
+  return students.map(({ name, scores }) =&gt; {
+    const average = scores.reduce((sum, n) =&gt; sum + n, 0) / scores.length;
+    const rounded = Math.round(average * 10) / 10;
+    return { name, scores, average: rounded, grade: letterGrade(rounded) };
+  });
+}
+
 async function main() {
   try {
     const students = JSON.parse(await fs.readFile(INPUT, &#x27;utf8&#x27;));
-
-    const results = students.map(({ name, scores }) =&gt; {
-      const average = scores.reduce((sum, n) =&gt; sum + n, 0) / scores.length;
-      const rounded = Math.round(average * 10) / 10;
-      return { name, scores, average: rounded, grade: letterGrade(rounded) };
-    });
+    const results = calculate(students);
 
     await fs.writeFile(OUTPUT, JSON.stringify(results, null, 2) + &#x27;\n&#x27;);
 
@@ -78,9 +157,12 @@ async function main() {
   }
 }
 
-main();</code></pre></section>
+// Run as a CLI with `node grades.js`; server.js reuses calculate() and letterGrade()
+if (require.main === module) main();
+
+module.exports = { calculate, letterGrade, INPUT, OUTPUT };</code></pre></section>
 <section class="card">
-<h2>Running it</h2>
+<h2>Running the CLI on my computer</h2>
 <pre class="out"><code>$ node grades.js
 Name    | Scores     | Average | Grade
 --------+------------+---------+------

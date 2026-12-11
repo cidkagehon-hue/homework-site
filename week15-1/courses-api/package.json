@@ -3,7 +3,14 @@
   "version": "1.0.0",
   "description": "Week 15 Monday practice challenge: a courses REST API with Express",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
+  "scripts": {
+    "start": "node server.js"
+  },
   "author": "Ankhaa (202637470)",
-  "dependencies": { "express": "^5.1.0" }
+  "dependencies": {
+    "express": "^5.1.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
 }

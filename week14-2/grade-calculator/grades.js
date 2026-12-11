@@ -16,15 +16,19 @@ function letterGrade(avg) {
   return 'F';
 }
 
+// Works out the average and letter grade for every student
+function calculate(students) {
+  return students.map(({ name, scores }) => {
+    const average = scores.reduce((sum, n) => sum + n, 0) / scores.length;
+    const rounded = Math.round(average * 10) / 10;
+    return { name, scores, average: rounded, grade: letterGrade(rounded) };
+  });
+}
+
 async function main() {
   try {
     const students = JSON.parse(await fs.readFile(INPUT, 'utf8'));
-
-    const results = students.map(({ name, scores }) => {
-      const average = scores.reduce((sum, n) => sum + n, 0) / scores.length;
-      const rounded = Math.round(average * 10) / 10;
-      return { name, scores, average: rounded, grade: letterGrade(rounded) };
-    });
+    const results = calculate(students);
 
     await fs.writeFile(OUTPUT, JSON.stringify(results, null, 2) + '\n');
 
@@ -40,4 +44,7 @@ async function main() {
   }
 }
 
-main();
+// Run as a CLI with `node grades.js`; server.js reuses calculate() and letterGrade()
+if (require.main === module) main();
+
+module.exports = { calculate, letterGrade, INPUT, OUTPUT };
