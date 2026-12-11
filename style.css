@@ -369,3 +369,8 @@ footer {
 a.week-card{text-decoration:none}
 .finora-quick{margin:-6px 0 18px;font-weight:600}
 .finora-quick a{color:#5eead4}
+
+.review-banner{background:linear-gradient(120deg,#7c2d12,#b45309);border-color:#fbbf24}
+.review-banner:focus-visible{outline-color:#fbbf24}
+.review-banner .pb-text{color:#fef3c7}
+.review-banner .pb-go{color:#fde68a}

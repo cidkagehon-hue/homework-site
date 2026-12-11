@@ -17,7 +17,7 @@ cat <<'EOF'
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
   <script src="assets/xmas-scene.js" defer></script>
 </head>
 <body>
@@ -29,6 +29,11 @@ cat <<'EOF'
   </header>
   <main id="main" tabindex="-1">
     <section class="view" id="view-weeks">
+      <a class="portfolio-banner review-banner" href="grade-review.html">
+        <span class="pb-title">📋 For Professor Toshpulatov: Task evidence for grade review</span>
+        <span class="pb-text">Every task from the lecture notes (Weeks 2–15, team project, portfolio): what was required, what I completed, and a link to each submission. 앙흐어르길 · 202637470</span>
+        <span class="pb-go">Open the review page →</span>
+      </a>
       <a class="portfolio-banner" href="https://cidkagehon-hue.github.io/portfolio/">
         <span class="pb-title">My personal page (portfolio)</span>
         <span class="pb-text">A React app with React Router: Home, About, Projects, Contact. It also holds the React parts of Weeks 11–13: weather by city or latitude/longitude, profile editor, learning list.</span>
