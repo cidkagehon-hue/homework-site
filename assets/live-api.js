@@ -41,7 +41,7 @@
       const type = res.headers.get('content-type') || '(none)';
       let text = await res.text();
       if (type.includes('json') && text) { try { text = JSON.stringify(JSON.parse(text), null, 2); } catch (e) {} }
-      out.textContent = `${r.method} ${base}${r.path}\n→ HTTP ${res.status} ${res.statusText} · ${type} · ${ms} ms\n\n${text || '(empty body)'}`;
+      out.textContent = `${r.method} ${base}${r.path}\n→ HTTP ${res.status}${res.statusText ? ' ' + res.statusText : ''} · ${type} · ${ms} ms\n\n${text || '(empty body)'}`;
       if (!res.ok) out.classList.add('err');
     } catch (err) {
       const ms = Math.round(performance.now() - t0);
