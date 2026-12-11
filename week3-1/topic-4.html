@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Universal Selector</title>
+  <style>
+    /* Topic 4: the universal selector (*) matches EVERY element */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+    body { padding: 24px; background: #f8fafc; }
+    h1 { color: #15803d; margin-bottom: 12px; }
+    p { margin-bottom: 10px; color: #334155; }
+    .box { width: 200px; padding: 20px; border: 4px solid #0f766e; background: #ccfbf1; }
+  </style>
+</head>
+<body>
+  <h1>Universal Selector (*)</h1>
+  <p>The rule <code>* { margin: 0; padding: 0; box-sizing: border-box; }</code> resets every element on the page.</p>
+  <p>Because of <code>box-sizing: border-box</code>, the box below is exactly 200px wide, including its padding and border.</p>
+  <div class="box">200px total width</div>
+  <p style="margin-top:16px">made by Ankhaa</p>
+</body>
+</html>

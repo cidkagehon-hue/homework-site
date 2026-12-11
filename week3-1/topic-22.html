@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CSS Specificity</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 24px; background: #f8fafc; }
+    table { border-collapse: collapse; margin: 12px 0; }
+    td, th { border: 1px solid #cbd5e1; padding: 6px 12px; }
+
+    /* Topic 22: specificity decides which rule wins */
+    p { color: gray; }            /* type selector  (0,0,1) */
+    .note { color: blue; }        /* class selector (0,1,0) */
+    #special { color: green; }    /* id selector    (1,0,0) */
+  </style>
+</head>
+<body>
+  <h1>CSS Specificity</h1>
+  <table>
+    <tr><th>Selector</th><th>Score</th></tr>
+    <tr><td>p</td><td>0,0,1</td></tr>
+    <tr><td>.note</td><td>0,1,0</td></tr>
+    <tr><td>#special</td><td>1,0,0</td></tr>
+    <tr><td>style="..."</td><td>inline, beats all three</td></tr>
+  </table>
+  <p>Only the type selector: this text is gray.</p>
+  <p class="note">Class beats type: this text is blue.</p>
+  <p class="note" id="special">ID beats class: this text is green.</p>
+  <p class="note" id="special" style="color: red;">Inline style beats ID: this text is red.</p>
+  <p>made by Ankhaa</p>
+</body>
+</html>

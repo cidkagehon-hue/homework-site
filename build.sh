@@ -1,6 +1,6 @@
 #!/bin/bash
 cd "$(dirname "$0")"
-LAST_WEEK=13       # change this number to show more weeks
+LAST_WEEK=15       # change this number to show more weeks
 
 count() { ls $1 2>/dev/null | wc -l | tr -d ' '; }
 
@@ -25,7 +25,7 @@ cat <<'EOF'
   <header>
     <h1>Ankhaa's Homework Hub</h1>
     <p>Web Programming · Gachon University</p>
-    <p class="header-links"><a href="https://cidkagehon-hue.github.io/portfolio/">My portfolio</a> · <a href="https://github.com/cidkagehon-hue">GitHub</a></p>
+    <p class="header-links"><a href="https://cidkagehon-hue.github.io/portfolio/">My portfolio</a> · <a href="https://github.com/cidkagehon-hue">GitHub</a> · <a href="grade-review.html">Task evidence for grade review</a></p>
   </header>
   <main id="main" tabindex="-1">
     <section class="view" id="view-weeks">

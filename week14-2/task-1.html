@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Node.js Exercises · Week 14 Friday</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+.q{font-weight:700} .out{background:#052e1a;color:#bbf7d0}
+h2{margin-top:0}
+</style>
+
+<script src="../assets/xmas-scene.js" defer></script>
+</head>
+<body>
+<main>
+<h1>Introduction to Node.js</h1>
+<p class="sub">Week 14 Friday · study guide exercises 1–4 · made by Ankhaa (202637470)</p>
+<p>Node.js runs on a computer, not in the browser, so each exercise shows my script and the real terminal output from running it with Node 22. The scripts are in <a href="https://github.com/cidkagehon-hue/homework-site/tree/main/week14-2/code">this folder on GitHub</a>.</p>
+
+<section class="card">
+<h2>Exercise 1 · readFileSync vs readFile</h2>
+<p><b>readFileSync</b> is synchronous. It blocks the whole process until the file is read, and nothing else can run.</p>
+<p><b>readFile</b> (or <code>await fs.promises.readFile</code>) is asynchronous. It starts the read and goes back to the event loop, so Node can handle other work meanwhile. Servers should use the async version.</p>
+<p class="q">My script (<a href="code/sync-vs-async.js">sync-vs-async.js</a>):</p><pre><code>// Week 14 Friday · Exercise 1 — readFileSync blocks, readFile does not
+const fs = require(&#x27;fs&#x27;);
+
+console.log(&#x27;1. start&#x27;);
+const text = fs.readFileSync(__filename, &#x27;utf8&#x27;);            // waits here
+console.log(`2. readFileSync finished (${text.length} characters)`);
+
+fs.readFile(__filename, &#x27;utf8&#x27;, (err, data) =&gt; {              // does not wait
+  console.log(`4. readFile callback finished (${data.length} characters)`);
+});
+console.log(&#x27;3. this line runs BEFORE the async read finishes&#x27;);</code></pre>
+<p class="q">Output: line 3 prints before line 4, which shows readFile did not block.</p>
+<pre class="out"><code>$ node sync-vs-async.js
+1. start
+2. readFileSync finished (493 characters)
+3. this line runs BEFORE the async read finishes
+4. readFile callback finished (493 characters)</code></pre>
+</section>
+
+<section class="card">
+<h2>Exercise 2 · module.exports vs exports</h2>
+<p><code>exports</code> is only a reference to <code>module.exports</code>. Adding properties (<code>exports.add = …</code>) works. Reassigning it (<code>exports = …</code>) breaks the link, and nothing gets exported. To export one single value, use <code>module.exports = …</code>.</p>
+<p class="q"><a href="code/math.js">math.js</a> and <a href="code/app.js">app.js</a>:</p><pre><code>// Week 14 Friday · Exercise 2 — module.exports vs exports
+exports.add = (a, b) =&gt; a + b;        // OK: adds a property to module.exports
+exports.sub = (a, b) =&gt; a - b;        // OK
+
+// exports = { mul: (a, b) =&gt; a * b }; // WRONG: breaks the link, nothing exported</code></pre><pre><code>const math = require(&#x27;./math&#x27;);
+console.log(&#x27;add(2, 3) =&#x27;, math.add(2, 3));
+console.log(&#x27;sub(9, 4) =&#x27;, math.sub(9, 4));</code></pre>
+<pre class="out"><code>$ node app.js
+add(2, 3) = 5
+sub(9, 4) = 5</code></pre>
+</section>
+
+<section class="card">
+<h2>Exercise 3 · List the files in the current folder with their sizes</h2>
+<p class="q"><a href="code/list-files.js">list-files.js</a>:</p><pre><code>// Week 14 Friday · Exercise 3 — list every file in the current folder with its size
+const fs = require(&#x27;fs/promises&#x27;);
+const path = require(&#x27;path&#x27;);
+
+async function listFiles() {
+  const names = await fs.readdir(&#x27;.&#x27;);
+  for (const name of names) {
+    const stat = await fs.stat(path.join(&#x27;.&#x27;, name));
+    if (stat.isFile()) {
+      console.log(`${name}: ${stat.size} bytes`);
+    }
+  }
+}
+
+listFiles().catch((err) =&gt; console.error(&#x27;Could not read folder:&#x27;, err.message));</code></pre>
+<pre class="out"><code>$ node list-files.js
+app.js: 120 bytes
+list-files.js: 476 bytes
+math.js: 269 bytes
+sync-vs-async.js: 496 bytes</code></pre>
+</section>
+
+<section class="card">
+<h2>Exercise 4 · Why node_modules goes in .gitignore</h2>
+<p><code>node_modules</code> can hold hundreds of thousands of files and many megabytes. Anyone can recreate it exactly with <code>npm install</code> from <code>package.json</code>. Committing it makes the repo huge and slow to clone, and it can include binaries that only work on one operating system.</p>
+<p>I did this in my own Express homework: <a href="https://github.com/cidkagehon-hue/homework-site/blob/main/week15-1/code/.gitignore">week15-1/code/.gitignore</a> contains <code>node_modules/</code>, so only <code>package.json</code> and my code are on GitHub.</p>
+</section>
+</main>
+</body>
+</html>

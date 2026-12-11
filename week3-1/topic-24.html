@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CSS Comments</title>
+  <style>
+    /* ================================
+       Topic 24: CSS comments
+       Comments start with slash-star and end with star-slash.
+       The browser ignores everything inside them.
+       ================================ */
+
+    body {
+      font-family: Arial, sans-serif;
+      padding: 24px;
+      background: #f8fafc; /* light grey page */
+    }
+
+    h1 {
+      color: #15803d;
+      /* color: red;  <- commented out, so it does nothing */
+    }
+
+    .tip {
+      background: #fef9c3;
+      border-left: 4px solid #ca8a04;
+      padding: 10px 14px;
+    }
+  </style>
+</head>
+<body>
+  <h1>CSS Comments</h1>
+  <p>The heading is green, not red, because the red rule is inside a comment.</p>
+  <p class="tip">Note: <code>// this</code> is NOT a CSS comment. Only <code>/* this */</code> works in CSS.</p>
+  <p>made by Ankhaa</p>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Express.js Exercises · Week 15 Monday</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+.q{font-weight:700} .out{background:#052e1a;color:#bbf7d0}
+h2{margin-top:0}
+</style>
+
+<script src="../assets/xmas-scene.js" defer></script>
+</head>
+<body>
+<main>
+<h1>Express.js &amp; REST APIs</h1>
+<p class="sub">Week 15 Monday · study guide exercises 1–4 · made by Ankhaa (202637470)</p>
+<p>An Express server can't run on GitHub Pages, so I ran it on my computer with Node 22 and Express 5 and tested it with <code>curl</code>. The code and outputs are below. Source: <a href="code/server.js">server.js</a>, <a href="code/package.json">package.json</a>, <a href="code/order-demo.js">order-demo.js</a>.</p>
+
+<section class="card">
+<h2>Exercise 1 · Forgetting next() in a middleware</h2>
+<p>The request hangs. Express stops at that middleware and never reaches the route, so the browser waits forever. A middleware must either call <code>next()</code> or send a response, never both.</p>
+<p>My test route <code>/api/hang</code> forgets <code>next()</code>. curl got no answer and gave up after 3 seconds:</p>
+<pre class="out"><code>$ curl --max-time 3 http://localhost:3000/api/hang
+(no response, timed out after 3 s)</code></pre>
+</section>
+
+<section class="card">
+<h2>Exercise 2 · POST route that creates a user (400 / 201)</h2>
+<pre><code>app.post(&#x27;/api/users&#x27;, (req, res) =&gt; {
+  const { name, email } = req.body;
+  if (!name || !email) {
+    return res.status(400).json({ error: &#x27;name and email are required&#x27; });
+  }
+  const newUser = { id: users.length + 1, name, email };
+  users.push(newUser);
+  res.status(201).json(newUser);
+});</code></pre>
+</section>
+
+<section class="card">
+<h2>Exercise 3 · req.params vs req.query vs req.body</h2>
+<table><thead><tr><th>Property</th><th>Comes from</th><th>Example</th></tr></thead><tbody>
+<tr><td><code>req.params</code></td><td>path segments defined with <code>:name</code></td><td><code>/api/users/1</code> → <code>req.params.id = "1"</code></td></tr>
+<tr><td><code>req.query</code></td><td>the query string after <code>?</code></td><td><code>/api/users?name=ank</code> → <code>req.query.name = "ank"</code></td></tr>
+<tr><td><code>req.body</code></td><td>the JSON body of POST/PUT/PATCH (needs <code>express.json()</code>)</td><td><code>{"name":"Anar","email":"…"}</code></td></tr>
+</tbody></table>
+<p class="q">Real test of all routes (Exercises 2 and 3):</p>
+<pre class="out"><code>$ curl http://localhost:3000/api/users
+[{&quot;id&quot;:1,&quot;name&quot;:&quot;Ankhaa&quot;,&quot;email&quot;:&quot;ankhaa@example.com&quot;}]  → HTTP 200
+
+$ curl http://localhost:3000/api/users?name=ank
+[{&quot;id&quot;:1,&quot;name&quot;:&quot;Ankhaa&quot;,&quot;email&quot;:&quot;ankhaa@example.com&quot;}]  → HTTP 200
+
+$ curl http://localhost:3000/api/users/1
+{&quot;id&quot;:1,&quot;name&quot;:&quot;Ankhaa&quot;,&quot;email&quot;:&quot;ankhaa@example.com&quot;}  → HTTP 200
+
+$ curl http://localhost:3000/api/users/99
+{&quot;error&quot;:&quot;User not found&quot;}  → HTTP 404
+
+$ curl -X POST -H &#x27;Content-Type: application/json&#x27; -d &#x27;{&quot;name&quot;:&quot;Anar&quot;}&#x27; http://localhost:3000/api/users
+{&quot;error&quot;:&quot;name and email are required&quot;}  → HTTP 400
+
+$ curl -X POST -H &#x27;Content-Type: application/json&#x27; -d &#x27;{&quot;name&quot;:&quot;Anar&quot;,&quot;email&quot;:&quot;anar@example.com&quot;}&#x27; http://localhost:3000/api/users
+{&quot;id&quot;:2,&quot;name&quot;:&quot;Anar&quot;,&quot;email&quot;:&quot;anar@example.com&quot;}  → HTTP 201
+
+$ curl --max-time 3 http://localhost:3000/api/hang
+  → no response, timed out after 3 s (exit 28)</code></pre>
+</section>
+
+<section class="card">
+<h2>Exercise 4 · Why the order of app.use(express.json()) matters</h2>
+<p>Middleware runs in the order it is registered. <code>express.json()</code> must come before any route that reads <code>req.body</code>. Otherwise <code>req.body</code> is <code>undefined</code> in that route.</p>
+<p class="q"><a href="code/order-demo.js">order-demo.js</a>: one route before the parser, one after:</p><pre><code>// Week 15 Monday · Exercise 4 — what goes wrong when express.json() is registered too late
+const express = require(&#x27;express&#x27;);
+const app = express();
+
+app.post(&#x27;/wrong&#x27;, (req, res) =&gt; res.json({ body: req.body ?? &#x27;undefined&#x27; })); // route BEFORE express.json()
+app.use(express.json());
+app.post(&#x27;/right&#x27;, (req, res) =&gt; res.json({ body: req.body }));                 // route AFTER express.json()
+
+app.listen(3001, () =&gt; console.log(&#x27;order demo on http://localhost:3001&#x27;));</code></pre>
+<pre class="out"><code>$ curl -X POST -d &#x27;{&quot;name&quot;:&quot;Ankhaa&quot;}&#x27; /wrong
+{&quot;body&quot;:&quot;undefined&quot;}
+$ curl -X POST -d &#x27;{&quot;name&quot;:&quot;Ankhaa&quot;}&#x27; /right
+{&quot;body&quot;:{&quot;name&quot;:&quot;Ankhaa&quot;}}</code></pre>
+</section>
+
+<section class="card">
+<h2>Full server code</h2><pre><code>// Week 15 Monday · Express.js exercises — run with: npm install &amp;&amp; node server.js
+const express = require(&#x27;express&#x27;);
+const app = express();
+
+// Exercise 4: express.json() must come BEFORE any route that reads req.body
+app.use(express.json());
+
+// Exercise 1: a middleware must call next() or send a response, or the request hangs
+app.use((req, res, next) =&gt; {
+  console.log(`${req.method} ${req.url}`);
+  next();
+});
+
+const users = [{ id: 1, name: &#x27;Ankhaa&#x27;, email: &#x27;ankhaa@example.com&#x27; }];
+
+// Exercise 3: req.query (?name=...), req.params (:id), req.body (JSON)
+app.get(&#x27;/api/users&#x27;, (req, res) =&gt; {
+  const { name } = req.query;
+  res.json(name ? users.filter((u) =&gt; u.name.toLowerCase().includes(name.toLowerCase())) : users);
+});
+
+app.get(&#x27;/api/users/:id&#x27;, (req, res) =&gt; {
+  const user = users.find((u) =&gt; u.id === Number(req.params.id));
+  if (!user) return res.status(404).json({ error: &#x27;User not found&#x27; });
+  res.json(user);
+});
+
+// Exercise 2: 400 if name or email is missing, otherwise 201 + the new user
+app.post(&#x27;/api/users&#x27;, (req, res) =&gt; {
+  const { name, email } = req.body;
+  if (!name || !email) {
+    return res.status(400).json({ error: &#x27;name and email are required&#x27; });
+  }
+  const newUser = { id: users.length + 1, name, email };
+  users.push(newUser);
+  res.status(201).json(newUser);
+});
+
+// The hanging middleware from Exercise 1 (only on this test route)
+app.get(&#x27;/api/hang&#x27;, (req, res, next) =&gt; { /* forgot next() */ });
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () =&gt; console.log(`Server on http://localhost:${PORT}`));</code></pre>
+</section>
+</main>
+</body>
+</html>

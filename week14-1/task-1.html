@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Integration Exercises · Week 14 Monday (React)</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+.q{font-weight:700} .out{background:#052e1a;color:#bbf7d0}
+h2{margin-top:0}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+<script src="../assets/xmas-scene.js" defer></script>
+</head>
+<body>
+<main>
+<h1>API integration with React</h1>
+<p class="sub">Week 14 Monday · study guide exercises 1–4 · made by Ankhaa (202637470)</p>
+
+<section class="card">
+<h2>Exercise 1 · Why can't the useEffect callback be async?</h2>
+<p>An <code>async</code> function always returns a Promise. React expects an effect to return nothing or a cleanup function. If it gets a Promise, it ignores it, so the cleanup never runs. That can cause memory leaks and “setState on an unmounted component” warnings.</p>
+<p><b>Fix:</b> write an async function inside the effect and call it straight away.</p>
+<pre><code>// WRONG
+useEffect(async () =&gt; {
+  const res = await fetch(url);
+}, []);
+
+// RIGHT
+useEffect(() =&gt; {
+  const load = async () =&gt; {
+    const res = await fetch(url);
+  };
+  load();
+}, []);</code></pre>
+</section>
+
+<section class="card">
+<h2>Exercise 2 · Fetch post #1 when the component mounts</h2>
+<p>Live component below: loading → title, or an error message. It uses an AbortController so the request is cancelled if the component unmounts.</p>
+<div id="ex2"></div>
+<p class="muted">Try the error case too:</p>
+<div id="ex2b"></div>
+</section>
+
+<section class="card">
+<h2>Exercise 3 · JSON.parse(text) vs response.json()</h2>
+<p><code>response.json()</code> is a Fetch method. It reads the response body stream and parses it, and it returns a Promise, so you <code>await</code> it.</p>
+<p><code>JSON.parse(text)</code> is synchronous. It parses a string you already have in memory.</p>
+<p>In a fetch, use <code>await res.json()</code>. <code>JSON.parse(await res.text())</code> gives the same result but is longer.</p>
+<div id="ex3"></div>
+</section>
+
+<section class="card">
+<h2>Exercise 4 · Check the status code and content-type</h2>
+<pre><code>const res = await fetch(url);
+console.log(res.status);                       // 200, 404, 500 ...
+console.log(res.headers.get(&#x27;content-type&#x27;));  // &quot;application/json; charset=utf-8&quot;
+if (!res.ok) throw new Error(`HTTP error: ${res.status}`);  // ok = 200–299
+const data = await res.json();</code></pre>
+<div id="ex4"></div>
+</section>
+</main>
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+function PostDetail({ id }) {
+  const [post, setPost] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    const load = async () => {
+      try {
+        const res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`, { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setPost(await res.json());
+      } catch (e) {
+        if (e.name !== 'AbortError') setError(e.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+    return () => controller.abort();
+  }, [id]);
+  if (loading) return <p className="status"><span className="spinner"></span>Loading…</p>;
+  if (error) return <p className="err">Error: {error} (post #{id})</p>;
+  return <div><span className="tag">post #{post.id}</span><h3>{post.title}</h3><p className="muted">{post.body}</p></div>;
+}
+
+function ParseDemo() {
+  const [rows, setRows] = useState(null);
+  async function run() {
+    const a = await (await fetch('https://jsonplaceholder.typicode.com/users/1')).json();
+    const text = await (await fetch('https://jsonplaceholder.typicode.com/users/1')).text();
+    const b = JSON.parse(text);
+    setRows({ a: a.name, b: b.name, type: typeof text });
+  }
+  return <div>
+    <button onClick={run}>Run both ways</button>
+    {rows && <table><tbody>
+      <tr><td><code>await res.json()</code></td><td>{rows.a}</td></tr>
+      <tr><td><code>JSON.parse(await res.text())</code></td><td>{rows.b} (text was a {rows.type})</td></tr>
+    </tbody></table>}
+  </div>;
+}
+
+function StatusChecker() {
+  const [url, setUrl] = useState('https://jsonplaceholder.typicode.com/posts/1');
+  const [info, setInfo] = useState(null);
+  async function check(e) {
+    e.preventDefault();
+    try {
+      const res = await fetch(url);
+      setInfo({ status: res.status, ok: res.ok, type: res.headers.get('content-type') });
+    } catch (err) { setInfo({ error: err.message }); }
+  }
+  return <form onSubmit={check}>
+    <div className="row">
+      <input aria-label="URL to check" style={{flex:1,minWidth:220}} value={url} onChange={e => setUrl(e.target.value)} />
+      <button>Check</button>
+    </div>
+    <p className="muted">Try …/posts/1 (200) and …/posts/99999 (404).</p>
+    {info && (info.error ? <p className="err">{info.error}</p> :
+      <table><tbody>
+        <tr><td>res.status</td><td>{info.status}</td></tr>
+        <tr><td>res.ok</td><td className={info.ok ? '' : 'err'}>{String(info.ok)}</td></tr>
+        <tr><td>content-type</td><td>{info.type}</td></tr>
+      </tbody></table>)}
+  </form>;
+}
+
+ReactDOM.createRoot(document.getElementById('ex2')).render(<PostDetail id={1} />);
+ReactDOM.createRoot(document.getElementById('ex2b')).render(<PostDetail id={99999} />);
+ReactDOM.createRoot(document.getElementById('ex3')).render(<ParseDemo />);
+ReactDOM.createRoot(document.getElementById('ex4')).render(<StatusChecker />);
+</script>
+</body>
+</html>
