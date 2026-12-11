@@ -1,0 +1,52 @@
+[
+  {
+    "name": "김민준",
+    "scores": [
+      85,
+      92,
+      78
+    ],
+    "average": 85,
+    "grade": "B"
+  },
+  {
+    "name": "이서연",
+    "scores": [
+      95,
+      88,
+      97
+    ],
+    "average": 93.3,
+    "grade": "A"
+  },
+  {
+    "name": "Ankhaa",
+    "scores": [
+      90,
+      84,
+      93
+    ],
+    "average": 89,
+    "grade": "B"
+  },
+  {
+    "name": "Anar",
+    "scores": [
+      72,
+      81,
+      68
+    ],
+    "average": 73.7,
+    "grade": "C"
+  },
+  {
+    "name": "박지훈",
+    "scores": [
+      55,
+      62,
+      58
+    ],
+    "average": 58.3,
+    "grade": "F"
+  }
+]

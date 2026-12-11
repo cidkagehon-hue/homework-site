@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Grade Calculator CLI · Week 14 Friday (Practice Challenge)</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+.out{background:#052e1a;color:#bbf7d0} h2{margin-top:0} .q{font-weight:700}
+.req li{margin-bottom:4px}
+</style>
+<script src="../assets/xmas-scene.js" defer></script>
+</head>
+<body>
+<main>
+<h1>Student grade calculator</h1>
+<p class="sub">Week 14 Friday · practice challenge from the video lecture · made by Ankhaa (202637470)</p>
+<p>A Node.js command-line script. It reads <code>students.json</code>, works out each student's average and grade, writes <code>grades.json</code>, and prints a table. Code: <a href="https://github.com/cidkagehon-hue/homework-site/tree/main/week14-2/grade-calculator">week14-2/grade-calculator</a>.</p>
+
+<section class="card">
+<h2>What the challenge asked</h2>
+<ul class="req">
+<li>Read a JSON file <code>students.json</code> with 5 students: <code>{ name, scores: [n1, n2, n3] }</code>. <a href="https://github.com/cidkagehon-hue/homework-site/blob/main/week14-2/grade-calculator/students.json">My students.json</a></li>
+<li>Calculate each student's average</li>
+<li>Give a grade: A (90+), B (80+), C (70+), D (60+), F (below 60)</li>
+<li>Write the results to <code>grades.json</code>. <a href="https://github.com/cidkagehon-hue/homework-site/blob/main/week14-2/grade-calculator/grades.json">The file it made</a></li>
+<li>Print a formatted table to the console</li>
+</ul>
+</section>
+
+<section class="card"><h2>students.json</h2><pre><code>[
+  { &quot;name&quot;: &quot;김민준&quot;, &quot;scores&quot;: [85, 92, 78] },
+  { &quot;name&quot;: &quot;이서연&quot;, &quot;scores&quot;: [95, 88, 97] },
+  { &quot;name&quot;: &quot;Ankhaa&quot;, &quot;scores&quot;: [90, 84, 93] },
+  { &quot;name&quot;: &quot;Anar&quot;, &quot;scores&quot;: [72, 81, 68] },
+  { &quot;name&quot;: &quot;박지훈&quot;, &quot;scores&quot;: [55, 62, 58] }
+]</code></pre></section>
+<section class="card"><h2>grades.js</h2><pre><code>// Week 14 Friday practice challenge: Student Grade Calculator CLI
+// Reads students.json, works out each average and letter grade,
+// writes the results to grades.json and prints a table.
+// Run with: node grades.js
+const fs = require(&#x27;fs/promises&#x27;);
+const path = require(&#x27;path&#x27;);
+
+const INPUT = path.join(__dirname, &#x27;students.json&#x27;);
+const OUTPUT = path.join(__dirname, &#x27;grades.json&#x27;);
+
+function letterGrade(avg) {
+  if (avg &gt;= 90) return &#x27;A&#x27;;
+  if (avg &gt;= 80) return &#x27;B&#x27;;
+  if (avg &gt;= 70) return &#x27;C&#x27;;
+  if (avg &gt;= 60) return &#x27;D&#x27;;
+  return &#x27;F&#x27;;
+}
+
+async function main() {
+  try {
+    const students = JSON.parse(await fs.readFile(INPUT, &#x27;utf8&#x27;));
+
+    const results = students.map(({ name, scores }) =&gt; {
+      const average = scores.reduce((sum, n) =&gt; sum + n, 0) / scores.length;
+      const rounded = Math.round(average * 10) / 10;
+      return { name, scores, average: rounded, grade: letterGrade(rounded) };
+    });
+
+    await fs.writeFile(OUTPUT, JSON.stringify(results, null, 2) + &#x27;\n&#x27;);
+
+    console.log(&#x27;Name    | Scores     | Average | Grade&#x27;);
+    console.log(&#x27;--------+------------+---------+------&#x27;);
+    for (const r of results) {
+      console.log(`${r.name.padEnd(7)} | ${r.scores.join(&#x27;,&#x27;).padEnd(10)} | ${r.average.toFixed(1).padStart(7)} | ${r.grade}`);
+    }
+    console.log(`\nSaved ${results.length} results to grades.json`);
+  } catch (err) {
+    console.error(&#x27;Error:&#x27;, err.message);
+    process.exitCode = 1;
+  }
+}
+
+main();</code></pre></section>
+<section class="card">
+<h2>Running it</h2>
+<pre class="out"><code>$ node grades.js
+Name    | Scores     | Average | Grade
+--------+------------+---------+------
+김민준     | 85,92,78   |    85.0 | B
+이서연     | 95,88,97   |    93.3 | A
+Ankhaa  | 90,84,93   |    89.0 | B
+Anar    | 72,81,68   |    73.7 | C
+박지훈     | 55,62,58   |    58.3 | F
+
+Saved 5 results to grades.json</code></pre>
+<p class="muted">The Korean names take up two columns each in the terminal, so those rows look a little shifted.</p>
+<p class="q">grades.json (first student):</p>
+<pre><code>[
+  {
+    &quot;name&quot;: &quot;김민준&quot;,
+    &quot;scores&quot;: [
+      85,
+      92,
+      78
+    ],
+    &quot;average&quot;: 85,
+    &quot;grade&quot;: &quot;B&quot;
+  },
+  ...</code></pre>
+</section>
+</main>
+</body>
+</html>

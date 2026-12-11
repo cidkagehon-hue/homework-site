@@ -1,0 +1,15 @@
+{
+  "name": "node-lab",
+  "version": "1.0.0",
+  "description": "Week 14 Friday lab: a simple Node.js server with the http module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "Ankhaa (202637470)",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^18.0.10"
+  }
+}

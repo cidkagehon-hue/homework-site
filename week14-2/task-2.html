@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab: Simple Node.js Server · Week 14 Friday</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+.out{background:#052e1a;color:#bbf7d0} h2{margin-top:0} .q{font-weight:700}
+.req li{margin-bottom:4px}
+</style>
+<script src="../assets/xmas-scene.js" defer></script>
+</head>
+<body>
+<main>
+<h1>Lab: a simple Node.js server</h1>
+<p class="sub">Week 14 Friday lab · made by Ankhaa (202637470)</p>
+<p>A server can't run on GitHub Pages, so I ran it on my computer with Node 22 and tested it with curl. The code is in <a href="https://github.com/cidkagehon-hue/homework-site/tree/main/week14-2/node-lab">week14-2/node-lab</a> on GitHub.</p>
+
+<section class="card">
+<h2>The six steps</h2>
+<ol class="req">
+<li><code>mkdir node-lab &amp;&amp; cd node-lab</code></li>
+<li><code>npm init -y</code> made <a href="https://github.com/cidkagehon-hue/homework-site/blob/main/week14-2/node-lab/package.json">package.json</a></li>
+<li>Made <a href="https://github.com/cidkagehon-hue/homework-site/blob/main/week14-2/node-lab/server.js">server.js</a> with the built-in <code>http</code> module</li>
+<li>Routes: <code>GET /</code> → “Welcome”, <code>GET /time</code> → the current time, 404 for everything else</li>
+<li>Added the start script <code>"start": "node server.js"</code>, so I run it with <code>npm start</code></li>
+<li>Installed <code>dotenv</code> and read <code>PORT</code> from <code>.env</code> (PORT=4000). The real <code>.env</code> is in <a href="https://github.com/cidkagehon-hue/homework-site/blob/main/week14-2/node-lab/.gitignore">.gitignore</a>, and <a href="https://github.com/cidkagehon-hue/homework-site/blob/main/week14-2/node-lab/.env.example">.env.example</a> shows what goes in it</li>
+<li>★ Bonus: <code>GET /data</code> reads <a href="https://github.com/cidkagehon-hue/homework-site/blob/main/week14-2/node-lab/data.json">data.json</a> with <code>fs</code> and returns it</li>
+</ol>
+</section>
+
+<section class="card"><h2>server.js</h2><pre><code>// Week 14 Friday lab: a simple Node.js server using only the built-in http module (+ dotenv)
+require(&#x27;dotenv&#x27;).config();              // step 6: read PORT from the .env file
+const http = require(&#x27;http&#x27;);
+const fs = require(&#x27;fs/promises&#x27;);
+const path = require(&#x27;path&#x27;);
+
+const PORT = process.env.PORT || 3000;
+
+function send(res, status, type, body) {
+  res.writeHead(status, { &#x27;Content-Type&#x27;: type });
+  res.end(body);
+}
+
+const server = http.createServer(async (req, res) =&gt; {
+  console.log(`${req.method} ${req.url}`);
+
+  if (req.method === &#x27;GET&#x27; &amp;&amp; req.url === &#x27;/&#x27;) {
+    return send(res, 200, &#x27;text/plain; charset=utf-8&#x27;, &#x27;Welcome&#x27;);
+  }
+
+  if (req.method === &#x27;GET&#x27; &amp;&amp; req.url === &#x27;/time&#x27;) {
+    return send(res, 200, &#x27;application/json&#x27;, JSON.stringify({ time: new Date().toISOString() }));
+  }
+
+  // Bonus: read a JSON file with fs and return it
+  if (req.method === &#x27;GET&#x27; &amp;&amp; req.url === &#x27;/data&#x27;) {
+    try {
+      const raw = await fs.readFile(path.join(__dirname, &#x27;data.json&#x27;), &#x27;utf8&#x27;);
+      return send(res, 200, &#x27;application/json&#x27;, raw);
+    } catch (err) {
+      return send(res, 500, &#x27;application/json&#x27;, JSON.stringify({ error: &#x27;Could not read data.json&#x27; }));
+    }
+  }
+
+  send(res, 404, &#x27;text/plain; charset=utf-8&#x27;, &#x27;Not Found&#x27;);
+});
+
+server.listen(PORT, () =&gt; console.log(`Server running on http://localhost:${PORT}`));</code></pre></section>
+<section class="card"><h2>package.json</h2><pre><code>{
+  &quot;name&quot;: &quot;node-lab&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;description&quot;: &quot;Week 14 Friday lab: a simple Node.js server with the http module&quot;,
+  &quot;main&quot;: &quot;server.js&quot;,
+  &quot;scripts&quot;: {
+    &quot;start&quot;: &quot;node server.js&quot;
+  },
+  &quot;keywords&quot;: [],
+  &quot;author&quot;: &quot;Ankhaa (202637470)&quot;,
+  &quot;license&quot;: &quot;ISC&quot;,
+  &quot;dependencies&quot;: {
+    &quot;dotenv&quot;: &quot;^18.0.10&quot;
+  }
+}</code></pre></section>
+
+<section class="card">
+<h2>Testing it</h2>
+<p class="q">Starting the server:</p>
+<pre class="out"><code>$ npm start
+&gt; node-lab@1.0.0 start
+&gt; node server.js
+
+Server running on http://localhost:4000</code></pre>
+<p class="q">All four routes with curl:</p>
+<pre class="out"><code>$ curl -i http://localhost:4000/
+HTTP/1.1 200 OK
+Content-Type: text/plain; charset=utf-8
+
+Welcome
+
+
+$ curl -i http://localhost:4000/time
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{&quot;time&quot;:&quot;2026-12-11T05:52:12.591Z&quot;}
+
+
+$ curl -i http://localhost:4000/data
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  &quot;student&quot;: &quot;Ankhaa&quot;,
+  &quot;studentId&quot;: &quot;202637470&quot;,
+  &quot;course&quot;: &quot;Web Programming K0126_002&quot;,
+  &quot;weeksDone&quot;: [&quot;HTML&quot;, &quot;CSS&quot;, &quot;JavaScript&quot;, &quot;APIs&quot;, &quot;React&quot;, &quot;Node.js&quot;]
+}
+
+
+$ curl -i http://localhost:4000/other
+HTTP/1.1 404 Not Found
+Content-Type: text/plain; charset=utf-8
+
+Not Found</code></pre>
+<p class="q">The server logged every request:</p>
+<pre class="out"><code>GET /
+GET /time
+GET /data
+GET /other</code></pre>
+</section>
+</main>
+</body>
+</html>

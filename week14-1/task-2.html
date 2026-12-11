@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub Repository Explorer · Week 14 Monday (Practice Challenge)</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+.repo{display:block;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;transition:transform .15s,border-color .15s}
+.repo:hover,.repo:focus-visible{transform:translateY(-2px);border-color:var(--ac)}
+.repo h3{margin:0 0 6px;font-size:1.05rem;color:var(--ac);word-break:break-word}
+.repo p{margin:0 0 10px;color:var(--mut);font-size:.92rem}
+.meta{display:flex;gap:12px;flex-wrap:wrap;font-size:.85rem;color:var(--mut)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:6px}
+.toolbar .grow{flex:1;min-width:200px}
+.toolbar label{display:block;margin-bottom:4px}
+.toolbar input,.toolbar select{width:100%}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+<script src="../assets/xmas-scene.js" defer></script>
+</head>
+<body>
+<main id="root"><p class="muted">Loading React…</p></main>
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+// Practice challenge from the Week 14 Monday video lecture: GitHub Repository Explorer
+function RepoExplorer() {
+  const [input, setInput] = useState('cidkagehon-hue');
+  const [username, setUsername] = useState('cidkagehon-hue'); // only changes when the form is submitted
+  const [repos, setRepos] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [language, setLanguage] = useState('All'); // bonus: language filter
+
+  useEffect(() => {
+    if (!username) return;
+    const controller = new AbortController();
+    setLoading(true);
+    setError(null);
+    setLanguage('All');
+    const load = async () => {
+      try {
+        const res = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=10&sort=updated`, { signal: controller.signal });
+        if (res.status === 404) throw new Error(`User "${username}" was not found on GitHub.`);
+        if (res.status === 403 || res.status === 429) throw new Error('GitHub rate limit reached. Please wait a few minutes and try again.');
+        if (!res.ok) throw new Error(`Something went wrong (HTTP ${res.status}).`);
+        setRepos(await res.json());
+      } catch (err) {
+        if (err.name !== 'AbortError') { setError(err.message); setRepos([]); }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+    load();
+    return () => controller.abort();
+  }, [username]);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    setUsername(input.trim());
+  }
+
+  const languages = ['All', ...new Set(repos.map((r) => r.language).filter(Boolean))];
+  const shown = language === 'All' ? repos : repos.filter((r) => r.language === language);
+
+  return (
+    <>
+      <h1>GitHub repository explorer</h1>
+      <p className="sub">Week 14 Monday · practice challenge from the video lecture · made by Ankhaa (202637470)</p>
+
+      <form className="toolbar" onSubmit={handleSubmit}>
+        <div className="grow">
+          <label htmlFor="user">GitHub username</label>
+          <input id="user" value={input} onChange={(e) => setInput(e.target.value)} placeholder="e.g. cidkagehon-hue" />
+        </div>
+        <button type="submit" disabled={!input.trim()}>Search</button>
+        <div>
+          <label htmlFor="lang">Language</label>
+          <select id="lang" value={language} onChange={(e) => setLanguage(e.target.value)} disabled={loading || !!error}>
+            {languages.map((l) => <option key={l}>{l}</option>)}
+          </select>
+        </div>
+      </form>
+      <p className="muted">Try my username, your own, or a made-up one to see the 404 message.</p>
+
+      {loading && <p className="status" role="status"><span className="spinner"></span>Loading {username}'s repositories…</p>}
+      {error && <p className="status error" role="alert">{error}</p>}
+      {!loading && !error && repos.length === 0 && <p className="muted">{username} has no public repositories.</p>}
+      {!loading && !error && repos.length > 0 && (
+        <>
+          <p className="muted">Showing {shown.length} of {repos.length} recently updated repositories. Click a card to open it on GitHub.</p>
+          <div className="grid">
+            {shown.map((r) => (
+              <a key={r.id} className="repo" href={r.html_url} target="_blank" rel="noopener noreferrer">
+                <h3>{r.name}</h3>
+                <p>{r.description || 'No description'}</p>
+                <div className="meta">
+                  <span>⭐ {r.stargazers_count}</span>
+                  <span>{r.language || 'No language'}</span>
+                  <span>Updated {new Date(r.updated_at).toLocaleDateString('en-GB')}</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<RepoExplorer />);
+</script>
+</body>
+</html>

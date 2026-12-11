@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework: GitHub-Powered Portfolio · Week 14 Monday</title>
+<link rel="stylesheet" href="../assets/hw.css">
+<style>
+pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+.out{background:#052e1a;color:#bbf7d0} h2{margin-top:0} .q{font-weight:700}
+.req li{margin-bottom:4px}
+</style>
+<script src="../assets/xmas-scene.js" defer></script>
+</head>
+<body>
+<main>
+<h1>GitHub-powered portfolio</h1>
+<p class="sub">Week 14 Monday homework · made by Ankhaa (202637470)</p>
+<p>I did this homework on my real personal page, so it is live here: <a href="https://cidkagehon-hue.github.io/portfolio/">https://cidkagehon-hue.github.io/portfolio/</a></p>
+
+<section class="card">
+<h2>What the homework asked, and where it is</h2>
+<table><thead><tr><th>Requirement</th><th>Where to see it</th></tr></thead><tbody>
+<tr><td>Deploy your portfolio</td><td><a href="https://cidkagehon-hue.github.io/portfolio/">Live on GitHub Pages</a></td></tr>
+<tr><td>useFetch hook in <code>src/hooks/useFetch.js</code></td><td><a href="https://github.com/cidkagehon-hue/portfolio/blob/main/src/hooks/useFetch.js">src/hooks/useFetch.js</a> (code below)</td></tr>
+<tr><td>Projects page lists my repos from the GitHub API, with a language filter (useState + filter)</td><td><a href="https://cidkagehon-hue.github.io/portfolio/#/projects">Projects page</a>, “Live from GitHub” section</td></tr>
+<tr><td>Detail page <code>/projects/:name</code>: repo info + last 3 commits</td><td>Click any GitHub card, e.g. <a href="https://cidkagehon-hue.github.io/portfolio/#/projects/homework-site">/projects/homework-site</a></td></tr>
+<tr><td>About page fetches my profile: avatar, bio, followers</td><td><a href="https://cidkagehon-hue.github.io/portfolio/#/about">About page</a>, “On GitHub” box</td></tr>
+</tbody></table>
+</section>
+
+<section class="card">
+<h2>My useFetch hook</h2>
+<p>Every GitHub request on the site goes through this one hook. It returns <code>data</code>, <code>loading</code> and <code>error</code>, resets the error before each new request, and cancels old requests with an AbortController.</p>
+<pre><code>// hooks/useFetch.js: my reusable fetch hook (Week 14 Monday homework)
+// Gives back the three states every API call needs: data, loading and error.
+// The request is cancelled with an AbortController when the URL changes or the page closes.
+function useFetch(url) {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() =&gt; {
+    if (!url) { setLoading(false); return; }
+    const controller = new AbortController();
+    setLoading(true);
+    setError(null); // reset, or an old error stays on screen
+    fetch(url, { signal: controller.signal, headers: { Accept: &#x27;application/vnd.github+json&#x27; } })
+      .then((res) =&gt; {
+        if (res.status === 403 || res.status === 429) throw new Error(&#x27;GitHub rate limit reached, please try again in a few minutes.&#x27;);
+        if (res.status === 404) throw new Error(&#x27;Not found (404).&#x27;);
+        if (!res.ok) throw new Error(&#x27;HTTP &#x27; + res.status);
+        return res.json();
+      })
+      .then((json) =&gt; { setData(json); setLoading(false); })
+      .catch((err) =&gt; {
+        if (err.name !== &#x27;AbortError&#x27;) { setError(err.message); setLoading(false); }
+      });
+    return () =&gt; controller.abort();
+  }, [url]);
+
+  return { data, loading, error };
+}</code></pre>
+</section>
+
+<section class="card">
+<h2>How the pages use it</h2>
+<pre><code>// Projects page: my 10 most recently updated repos + language filter
+const { data: repos, loading, error } =
+  useFetch(GH_API + &#x27;/users/&#x27; + GH_USER + &#x27;/repos?sort=updated&amp;per_page=10&#x27;);
+const [lang, setLang] = useState(&#x27;All&#x27;);
+const shown = lang === &#x27;All&#x27; ? repos : repos.filter((r) =&gt; r.language === lang);
+
+// /projects/:name: repo info and the last 3 commits
+const { name } = useParams();
+const { data: repo } = useFetch(GH_API + &#x27;/repos/&#x27; + GH_USER + &#x27;/&#x27; + name);
+const { data: commits } = useFetch(GH_API + &#x27;/repos/&#x27; + GH_USER + &#x27;/&#x27; + name + &#x27;/commits?per_page=3&#x27;);
+
+// About page: avatar, bio, followers
+const { data: u } = useFetch(GH_API + &#x27;/users/&#x27; + GH_USER);</code></pre>
+<p>Each repo card shows the name, description, language, topics, stars and forks, plus links to GitHub and the live demo when the repo has one. Full source: <a href="https://github.com/cidkagehon-hue/portfolio/tree/main/src">portfolio/src</a>.</p>
+<p class="muted">If GitHub's free rate limit (60 requests an hour) runs out, the page shows a friendly message instead of breaking.</p>
+</section>
+</main>
+</body>
+</html>
